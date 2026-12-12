@@ -1,1267 +1,1608 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A Little Birthday Surprise for P'Frame (24/12)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Quicksand & Mali -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet" />
+import React, { useState, useEffect, useRef } from 'react';
+import { initializeApp } from 'firebase/app';
+import { 
+  getAuth, 
+  signInAnonymously, 
+  signInWithCustomToken, 
+  onAuthStateChanged 
+} from 'firebase/auth';
+import { 
+  getFirestore, 
+  collection, 
+  doc, 
+  setDoc, 
+  onSnapshot 
+} from 'firebase/firestore';
+import { 
+  Sparkles, 
+  Volume2, 
+  VolumeX, 
+  ChevronLeft, 
+  ChevronRight, 
+  Gift, 
+  Flame, 
+  Wind, 
+  Send, 
+  Heart, 
+  Lock, 
+  Unlock, 
+  RotateCcw, 
+  Calendar, 
+  Clock, 
+  CheckCircle2, 
+  AlertCircle,
+  Loader2,
+  ShieldCheck,
+  Flower2,
+  Mail,
+  MailOpen
+} from 'lucide-react';
 
-  <style>
-    body {
-      font-family: 'Quicksand', 'Mali', sans-serif;
-    }
-    .font-thai {
-      font-family: 'Mali', 'Quicksand', sans-serif;
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-14px) rotate(4deg); }
-    }
-    @keyframes floatDelayed {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-18px) rotate(-5deg); }
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.3; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-    @keyframes flicker {
-      0%, 100% { transform: scale(1) rotate(-2deg); }
-      50% { transform: scale(1.08) rotate(2deg); }
-    }
-    @keyframes smokeRise {
-      0% { opacity: 0.9; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-28px) scale(1.3); }
-    }
-    @keyframes confettiFall {
-      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
-    .animate-float-delayed { animation: floatDelayed 6.2s ease-in-out infinite; }
-    .animate-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
-    .animate-twinkle-delayed { animation: twinkle 3.6s ease-in-out 1.2s infinite; }
-    .animate-flicker { animation: flicker 0.6s ease-in-out infinite; }
-    .animate-smoke { animation: smokeRise 2.5s ease-out forwards; }
-    .animate-confetti-fall { animation: confettiFall linear forwards; }
-    .animate-fadeIn { animation: fadeIn 0.45s ease-out forwards; }
-    .flower-node {
-      cursor: pointer;
-      transition: transform 0.25s ease;
-    }
-    .flower-node:hover {
-      filter: drop-shadow(0 4px 8px rgba(147, 51, 234, 0.35));
-    }
-  </style>
-</head>
-<body class="min-h-screen w-full bg-gradient-to-br from-[#FAF5FF] via-[#FFFDF9] to-[#F3E8FF] text-[#4A2C18] relative overflow-x-hidden flex flex-col justify-between selection:bg-[#D8B4FE] selection:text-[#4A2C18]">
+// ============================================================================
+// FIREBASE / CLOUD PERSISTENCE CONFIGURATION
+// (Note: Implements secure, persistent single-wish storage & creator dashboard
+// compatible with the runtime environment while enforcing single-wish rules)
+// ============================================================================
+const firebaseConfig = typeof __firebase_config !== 'undefined' 
+  ? JSON.parse(__firebase_config) 
+  : null;
 
-  <!-- ======================================================================
-       AMBIENT FLOATING FANTASY BACKGROUND DECORATIONS
-  ====================================================================== -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-    <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#E6D5F7] rounded-full mix-blend-multiply filter blur-3xl opacity-60 animate-pulse"></div>
-    <div class="absolute top-1/3 -right-24 w-80 h-80 bg-[#F3E8FF] rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
-    <div class="absolute -bottom-24 left-1/4 w-96 h-96 bg-[#FDE8E8] rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+const app = firebaseConfig ? initializeApp(firebaseConfig) : null;
+const auth = app ? getAuth(app) : null;
+const db = app ? getFirestore(app) : null;
 
-    <!-- Floating Butterfly -->
-    <svg class="absolute top-12 left-[8%] w-10 h-10 text-[#A78BFA] animate-float-slow opacity-75" viewBox="0 0 64 64" fill="none">
-      <path d="M32 32C24 14 6 12 8 28C9 36 22 36 32 32Z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="2"/>
-      <path d="M32 32C40 14 58 12 56 28C55 36 42 36 32 32Z" fill="#DDD6FE" stroke="#6D28D9" stroke-width="2"/>
-      <path d="M32 32C22 36 12 48 22 52C28 54 31 42 32 32Z" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2"/>
-      <path d="M32 32C42 36 52 48 42 52C36 54 33 42 32 32Z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="2"/>
-      <line x1="32" y1="22" x2="32" y2="44" stroke="#4C1D95" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>
+// Use the runtime's authorized appId for public shared data so Firestore rules allow access across all devices
+const SHARED_APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'pframe-birthday-2412-global';
 
-    <!-- Floating Balloons -->
-    <svg class="absolute top-24 right-[10%] w-12 h-16 animate-float-delayed opacity-80" viewBox="0 0 64 90" fill="none">
-      <ellipse cx="32" cy="28" rx="20" ry="24" fill="#D8B4FE" stroke="#7E22CE" stroke-width="2"/>
-      <ellipse cx="25" cy="20" rx="4" ry="7" transform="rotate(-20 25 20)" fill="#FFFFFF" opacity="0.7"/>
-      <path d="M29 52L35 52L32 57Z" fill="#A855F7"/>
-      <path d="M32 57C32 68 26 74 34 86" stroke="#7E22CE" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-
-    <svg class="absolute bottom-20 left-[12%] w-11 h-14 animate-float-slow opacity-75" viewBox="0 0 64 90" fill="none">
-      <ellipse cx="32" cy="28" rx="18" ry="22" fill="#FBCFE8" stroke="#9D174D" stroke-width="2"/>
-      <ellipse cx="26" cy="20" rx="3.5" ry="6" transform="rotate(-20 26 20)" fill="#FFFFFF" opacity="0.8"/>
-      <path d="M32 50C30 64 36 72 30 85" stroke="#9D174D" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-
-    <!-- Twinkling Stars -->
-    <svg class="absolute top-[18%] left-[25%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#C084FC" />
-    </svg>
-    <svg class="absolute top-[40%] right-[18%] w-6 h-6 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#FDE047" stroke="#7C4A2D" stroke-width="1.2" />
-    </svg>
-    <svg class="absolute bottom-[28%] right-[24%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#A855F7" />
-    </svg>
-    <svg class="absolute top-[65%] left-[15%] w-4 h-4 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#D8B4FE" />
-    </svg>
-  </div>
-
-  <!-- Confetti Container -->
-  <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden"></div>
-
-  <!-- ======================================================================
-       TOP HEADER BAR
-  ====================================================================== -->
-  <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E9D5FF] shadow-sm">
-      <svg class="w-4 h-4 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-      </svg>
-      <span class="text-xs sm:text-sm font-bold tracking-wide text-[#5C3A21]">
-        24/12 • P'Frame's Day
-      </span>
-    </div>
-
-    <!-- Step Indicator Pills -->
-    <div id="step-dots" class="hidden md:flex items-center gap-1.5 bg-white/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#E9D5FF]"></div>
-
-    <!-- Controls: Music Toggle & Creator Admin Button -->
-    <div class="flex items-center gap-2">
-      <button
-        id="music-toggle-btn"
-        onclick="toggleMusic()"
-        class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-white/90 text-[#5C3A21] border-[#DDD6FE] hover:bg-[#F3E8FF]"
-        aria-label="Toggle Birthday Music"
-      >
-        <svg id="music-icon-off" class="w-4 h-4 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-        </svg>
-        <svg id="music-icon-on" class="w-4 h-4 animate-pulse hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-        </svg>
-        <span id="music-label">Music OFF</span>
-      </button>
-
-      <button
-        onclick="openAdminModal()"
-        class="p-2 rounded-full bg-white/85 text-[#7C4A2D] border border-[#DDD6FE] hover:bg-[#F3E8FF] transition-all shadow-sm"
-        title="Creator Admin View"
-        aria-label="Creator Admin View"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- ======================================================================
-       MAIN STORYBOOK CARD CONTAINER
-  ====================================================================== -->
-  <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-4">
-    <div class="w-full max-w-2xl bg-[#FFFDF9]/90 backdrop-blur-xl rounded-[2rem] border-2 border-[#E9D5FF] shadow-[0_20px_50px_rgba(147,51,234,0.12)] p-6 sm:p-10 transition-all duration-500">
-      
-      <!-- Top Ribbon Badge -->
-      <div class="flex justify-center mb-3">
-        <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F3E8FF] text-[#7E22CE] border border-[#DDD6FE]">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
-            <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
-          </svg>
-          <span>A Little Birthday Surprise for P'Frame</span>
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
-            <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
-          </svg>
-        </span>
-      </div>
-
-      <!-- Dynamic Step Content Area -->
-      <div id="step-content"></div>
-
-      <!-- Bottom Navigation Bar -->
-      <div class="mt-8 pt-4 border-t border-[#F3E8FF] flex items-center justify-between">
-        <button
-          id="prev-btn"
-          onclick="prevStep()"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span>ย้อนกลับ</span>
-        </button>
-
-        <span id="step-footer-label" class="text-xs font-bold text-[#9333EA]"></span>
-
-        <button
-          id="next-btn"
-          onclick="nextStep()"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
-        >
-          <span>ถัดไป</span>
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <!-- ======================================================================
-       FOOTER
-  ====================================================================== -->
-  <footer class="relative z-10 text-center pb-4 px-4 text-xs text-[#7C4A2D]/80 font-medium flex items-center justify-center gap-1">
-    <span>Made with</span>
-    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
-      <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
-    </svg>
-    <span>Lavender & Chocolate Magic for P'Frame's Birthday (24/12)</span>
-  </footer>
-
-  <!-- ======================================================================
-       CREATOR ADMIN MODAL (Passcode: 2222)
-  ====================================================================== -->
-  <div id="admin-modal" class="fixed inset-0 z-50 bg-[#4A2C18]/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#FFFDF9] rounded-3xl border-2 border-[#C084FC] p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2 text-[#5C3A21] font-bold">
-          <svg id="admin-lock-icon" class="w-5 h-5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          <span>Creator Admin • อ่านคำอธิษฐาน</span>
-        </div>
-        <button onclick="closeAdminModal()" class="text-sm font-bold text-[#7C4A2D] hover:text-[#9333EA] px-2 py-1">✕</button>
-      </div>
-
-      <div id="admin-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       APPLICATION JAVASCRIPT LOGIC
-  ====================================================================== -->
-  <script>
-    // ------------------------------------------------------------------------
-    // 1. WEB AUDIO MUSIC BOX SYNTHESIZER
-    // ------------------------------------------------------------------------
-    class MusicBoxPlayer {
-      constructor() {
-        this.ctx = null;
-        this.isPlaying = false;
-        this.timer = null;
-        this.noteIndex = 0;
-        this.melody = [
-          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 2.0 },
-          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.0 },
-          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 523.25, d: 1.0 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 1.0 }, { f: 293.66, d: 2.0 },
-          { f: 466.16, d: 0.75 }, { f: 466.16, d: 0.25 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.5 },
-        ];
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-      playTone(freq, duration) {
-        if (!this.ctx || !this.isPlaying) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-
-        const overtone = this.ctx.createOscillator();
-        const overGain = this.ctx.createGain();
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.85);
-
-        overGain.gain.setValueAtTime(0.001, now);
-        overGain.gain.exponentialRampToValueAtTime(0.025, now + 0.02);
-        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.4);
-
-        osc.connect(gain);
-        overtone.connect(overGain);
-        gain.connect(this.ctx.destination);
-        overGain.connect(this.ctx.destination);
-
-        osc.start(now);
-        overtone.start(now);
-        osc.stop(now + duration * 0.9);
-        overtone.stop(now + duration * 0.5);
-      }
-      scheduleNext() {
-        if (!this.isPlaying) return;
-        const note = this.melody[this.noteIndex];
-        const tempo = 480;
-        const durationSec = (note.d * tempo) / 1000;
-        this.playTone(note.f, durationSec * 1.4);
-        this.noteIndex = (this.noteIndex + 1) % this.melody.length;
-        this.timer = setTimeout(() => this.scheduleNext(), note.d * tempo);
-      }
-      start() {
-        this.init();
-        if (this.isPlaying) return;
-        this.isPlaying = true;
-        this.scheduleNext();
-      }
-      stop() {
-        this.isPlaying = false;
-        if (this.timer) {
-          clearTimeout(this.timer);
-          this.timer = null;
-        }
-      }
-      toggle() {
-        if (this.isPlaying) {
-          this.stop();
-          return false;
-        } else {
-          this.start();
-          return true;
-        }
-      }
-    }
-
-    const musicPlayer = new MusicBoxPlayer();
-
-    // ------------------------------------------------------------------------
-    // 2. APPLICATION STATE & STORAGE
-    // ------------------------------------------------------------------------
-    const STORAGE_KEY = 'pframe_birthday_2412_wish_v1';
-    const state = {
-      step: 1,
-      isMusicPlaying: false,
-      giftOpened: false,
-      candlesLit: true,
-      showSmoke: false,
-      savedWish: null,
-      wishStatus: { type: '', message: '' },
-      selectedFlower: null,
-      envelopeOpen: false,
-      isAdminUnlocked: false,
-      adminError: '',
-    };
-
-    const stepTitles = [
-      '1. Welcome Gift',
-      '2. Birthday Cake',
-      '3. Make a Wish',
-      '4. Wish Bouquet',
-      '5. Birthday Letter',
-      '6. Thank You',
+// ============================================================================
+// CUSTOM WEB AUDIO MUSIC BOX SYNTHESIZER (No external MP3 dependencies)
+// Plays a gentle, dreamy lavender music box rendition of "Happy Birthday"
+// ============================================================================
+class MusicBoxPlayer {
+  constructor() {
+    this.ctx = null;
+    this.isPlaying = false;
+    this.timer = null;
+    this.noteIndex = 0;
+    // Happy Birthday melody in F Major (frequencies in Hz & durations in beats)
+    this.melody = [
+      { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 2.0 },
+      { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.0 },
+      { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 523.25, d: 1.0 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 1.0 }, { f: 293.66, d: 2.0 },
+      { f: 466.16, d: 0.75 }, { f: 466.16, d: 0.25 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.5 },
     ];
+  }
 
-    // Load saved wish from localStorage on startup
-    function loadSavedWish() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state.savedWish = JSON.parse(raw);
-        }
-      } catch (e) {
-        console.error('Failed to read wish from storage:', e);
-      }
+  init() {
+    if (!this.ctx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioContext();
     }
-
-    // ------------------------------------------------------------------------
-    // 3. CUSTOM SVG HELPERS (Zero standard emojis)
-    // ------------------------------------------------------------------------
-    const svgHeart = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
-      </svg>`;
-
-    const svgSparkle = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#FDE047" stroke="#7C4A2D" stroke-width="1.8" stroke-linejoin="round"/>
-      </svg>`;
-
-    const svgCake = (cls = 'w-5 h-5 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        <rect x="4" y="11" width="16" height="9" rx="2.5" fill="#7C4A2D" stroke="#4A2C18" stroke-width="1.8"/>
-        <path d="M4 13C4 11.5 5.5 11 7 11H17C18.5 11 20 11.5 20 13V14.5C20 15.5 18.5 15.5 18.5 14.2C18.5 13.5 17 13.5 17 14.8C17 16 15 16 15 14.5C15 13.5 13.5 13.5 13.5 14.8C13.5 16 11.5 16 11.5 14.5C11.5 13.5 10 13.5 10 14.8C10 16 8 16 8 14.5C8 13.5 6.5 13.5 6.5 14.8C6.5 15.5 4 15.5 4 14.5V13Z" fill="#E9D5FF"/>
-        <rect x="11" y="6" width="2" height="5" rx="1" fill="#C084FC" stroke="#4A2C18" stroke-width="1.2"/>
-        <path d="M12 2C10.8 3.5 10.8 5 12 5.6C13.2 5 13.2 3.5 12 2Z" fill="#FB923C"/>
-      </svg>`;
-
-    const svgFlower = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        ${[0, 72, 144, 216, 288].map(deg => `<ellipse cx="12" cy="6.5" rx="3.2" ry="4.5" transform="rotate(${deg} 12 12)" fill="#D8B4FE" stroke="#5C3A21" stroke-width="1.5"/>`).join('')}
-        <circle cx="12" cy="12" r="3.2" fill="#FDE047" stroke="#5C3A21" stroke-width="1.5"/>
-      </svg>`;
-
-    const svgStar = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        <path d="M12 2.5L14.9 8.5L21.5 9.4L16.7 14L17.9 20.5L12 17.4L6.1 20.5L7.3 14L2.5 9.4L9.1 8.5L12 2.5Z" fill="#FDE047" stroke="#5C3A21" stroke-width="1.8" stroke-linejoin="round"/>
-      </svg>`;
-
-    const svgEnvelope = (cls = 'w-5 h-5 inline-block align-text-bottom mx-0.5') => `
-      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
-        <rect x="3" y="5" width="18" height="14" rx="3" fill="#EDE9FE" stroke="#5C3A21" stroke-width="1.8"/>
-        <path d="M3.5 6.5L12 13L20.5 6.5" stroke="#5C3A21" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="12" cy="13" r="2.2" fill="#C084FC" stroke="#5C3A21" stroke-width="1.2"/>
-      </svg>`;
-
-    function getChibiMascotSVG(mood = 'happy', className = 'w-28 h-28') {
-      const eyes = mood === 'wish'
-        ? `<path d="M54 94C58 88 66 88 70 94" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
-           <path d="M90 94C94 88 102 88 106 94" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>`
-        : `<ellipse cx="62" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
-           <circle cx="60" cy="91" r="2.5" fill="#FFFFFF"/>
-           <circle cx="64" cy="96" r="1.2" fill="#FFFFFF"/>
-           <ellipse cx="98" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
-           <circle cx="96" cy="91" r="2.5" fill="#FFFFFF"/>
-           <circle cx="100" cy="96" r="1.2" fill="#FFFFFF"/>`;
-
-      return `
-        <svg viewBox="0 0 160 160" class="${className}" fill="none">
-          <path d="M52 68C42 26 56 14 66 22C74 28 70 54 68 68" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M56 60C50 34 57 24 62 29C66 34 64 50 63 60" fill="#F3E8FF"/>
-          <path d="M108 68C118 26 104 14 94 22C86 28 90 54 92 68" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M104 60C110 34 103 24 98 29C94 34 96 50 97 60" fill="#F3E8FF"/>
-          <path d="M46 46L32 38L35 54L46 46Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M46 46L58 36L57 52L46 46Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2.5" stroke-linejoin="round"/>
-          <circle cx="46" cy="46" r="4" fill="#FDE047" stroke="#5C3A21" stroke-width="2"/>
-          <ellipse cx="80" cy="96" rx="46" ry="38" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5"/>
-          ${eyes}
-          <ellipse cx="48" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
-          <ellipse cx="112" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
-          <path d="M74 104C76 108 80 108 80 104C80 108 84 108 86 104" stroke="#5C3A21" stroke-width="3" stroke-linecap="round"/>
-          <path d="M54 130C62 142 98 142 106 130" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
-          <circle cx="80" cy="136" r="5" fill="#C084FC" stroke="#5C3A21" stroke-width="2"/>
-        </svg>`;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
     }
+  }
 
-    function getGiftBoxHTML(isOpen) {
-      return `
-        <div class="relative flex flex-col items-center justify-center my-2 select-none">
-          <svg viewBox="0 0 280 260" class="w-64 h-60 sm:w-72 sm:h-68 drop-shadow-xl overflow-visible">
-            <circle cx="140" cy="150" r="95" fill="#E9D5FF" opacity="0.55" />
-            <g class="transition-all duration-700 ease-out ${isOpen ? 'opacity-100 -translate-y-12 scale-100' : 'opacity-0 translate-y-6 scale-75'}">
-              <path d="M116 105C108 72 120 62 128 70C134 76 131 95 129 105" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
-              <path d="M164 105C172 72 160 62 152 70C146 76 149 95 151 105" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
-              <ellipse cx="140" cy="122" rx="34" ry="27" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
-              <circle cx="127" cy="120" r="4.5" fill="#4A2C18"/>
-              <circle cx="125.5" cy="118.5" r="1.8" fill="#FFF"/>
-              <circle cx="153" cy="120" r="4.5" fill="#4A2C18"/>
-              <circle cx="151.5" cy="118.5" r="1.8" fill="#FFF"/>
-              <ellipse cx="117" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
-              <ellipse cx="163" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
-              <path d="M135 128C137 131 140 131 140 128C140 131 143 131 145 128" stroke="#5C3A21" stroke-width="2.5" stroke-linecap="round"/>
-              <g transform="translate(82, 72)" class="animate-bounce">
-                <path d="M10 17C10 17 2 12 2 6.8C2 4.2 4 2.5 6.4 2.5C7.8 2.5 9.1 3.3 10 4.4C10.9 3.3 12.2 2.5 13.6 2.5C16 2.5 18 4.2 18 6.8C18 12 10 17 10 17Z" fill="#C084FC" stroke="#5C3A21" stroke-width="1.8"/>
-              </g>
-              <g transform="translate(178, 68)" class="animate-pulse">
-                <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#FDE047" stroke="#5C3A21" stroke-width="1.6"/>
-              </g>
-              <g transform="translate(131, 36)">
-                <path d="M9 0L11.5 6.2L18 7.2L13.2 11.8L14.4 18.2L9 15L3.6 18.2L4.8 11.8L0 7.2L6.5 6.2L9 0Z" fill="#FBCFE8" stroke="#5C3A21" stroke-width="1.6"/>
-              </g>
-            </g>
-            <rect x="65" y="135" width="150" height="100" rx="14" fill="#D8B4FE" stroke="#5C3A21" stroke-width="3.5"/>
-            <circle cx="88" cy="160" r="4" fill="#F3E8FF"/>
-            <circle cx="88" cy="205" r="4" fill="#F3E8FF"/>
-            <circle cx="192" cy="160" r="4" fill="#F3E8FF"/>
-            <circle cx="192" cy="205" r="4" fill="#F3E8FF"/>
-            <rect x="126" y="135" width="28" height="100" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
-            <rect x="136" y="135" width="8" height="100" fill="#FDE68A" opacity="0.6"/>
-            <g class="transition-all duration-700 origin-bottom-left ${isOpen ? '-translate-y-16 -rotate-12 opacity-90' : 'translate-y-0 rotate-0'}">
-              <rect x="57" y="112" width="166" height="30" rx="10" fill="#C084FC" stroke="#5C3A21" stroke-width="3.5"/>
-              <rect x="124" y="112" width="32" height="30" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
-              <path d="M140 112C115 80 82 90 95 112C105 116 125 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3.5"/>
-              <path d="M140 112C165 80 198 90 185 112C175 116 155 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3.5"/>
-              <circle cx="140" cy="108" r="11" fill="#A855F7" stroke="#5C3A21" stroke-width="3"/>
-              <circle cx="137" cy="105" r="3" fill="#FFF" opacity="0.7"/>
-            </g>
-            <g transform="translate(166, 148) rotate(10)">
-              <rect x="0" y="0" width="52" height="28" rx="8" fill="#FFFBEB" stroke="#5C3A21" stroke-width="2.5"/>
-              <circle cx="8" cy="14" r="3" fill="#C084FC"/>
-              <text x="31" y="18" text-anchor="middle" fill="#5C3A21" font-size="12" font-weight="800" font-family="sans-serif">24/12</text>
-            </g>
-          </svg>
-        </div>`;
+  playTone(freq, duration) {
+    if (!this.ctx || !this.isPlaying) return;
+    const now = this.ctx.currentTime;
+    
+    // Primary music box bell tone
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    // Subtle harmonic shimmer
+    const overtone = this.ctx.createOscillator();
+    const overGain = this.ctx.createGain();
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.85);
+
+    overGain.gain.setValueAtTime(0.001, now);
+    overGain.gain.exponentialRampToValueAtTime(0.025, now + 0.02);
+    overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.4);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    gain.connect(this.ctx.destination);
+    overGain.connect(this.ctx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + duration * 0.9);
+    overtone.stop(now + duration * 0.5);
+  }
+
+  scheduleNext() {
+    if (!this.isPlaying) return;
+    const note = this.melody[this.noteIndex];
+    const tempo = 480; // ms per beat
+    const durationSec = (note.d * tempo) / 1000;
+    
+    this.playTone(note.f, durationSec * 1.4);
+    
+    this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+    this.timer = setTimeout(() => this.scheduleNext(), note.d * tempo);
+  }
+
+  toggle() {
+    if (this.isPlaying) {
+      this.stop();
+      return false;
+    } else {
+      this.start();
+      return true;
     }
+  }
 
-    function getCakeHTML(candlesLit, showSmoke) {
-      const pearls = [82, 104, 126, 148, 170, 192, 214, 236]
-        .map(cx => `<circle cx="${cx}" cy="232" r="7" fill="#FFFDF9" stroke="#4A2C18" stroke-width="2.5"/>`)
-        .join('');
+  start() {
+    this.init();
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+    this.scheduleNext();
+  }
 
-      const berries = [
-        { x: 112, y: 92 }, { x: 160, y: 90 }, { x: 208, y: 92 },
-        { x: 82, y: 156 }, { x: 238, y: 156 }
-      ].map(b => `
-        <g transform="translate(${b.x}, ${b.y})">
-          <path d="M0 -8C8 -8 10 2 0 11C-10 2 -8 -8 0 -8Z" fill="#FB7185" stroke="#4A2C18" stroke-width="2"/>
-          <path d="M-6 -8L0 -4L6 -8L3 -11L0 -8L-3 -11Z" fill="#4ADE80" stroke="#4A2C18" stroke-width="1.5"/>
+  stop() {
+    this.isPlaying = false;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+}
+
+const musicPlayer = new MusicBoxPlayer();
+
+// ============================================================================
+// CUSTOM SVG ICONS & DECORATIONS (Replacing all standard emojis)
+// ============================================================================
+
+const CustomHeartIcon = ({ className = "w-4 h-4 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <path
+      d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z"
+      fill="#C084FC"
+      stroke="#5C3A21"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9" />
+  </svg>
+);
+
+const CustomSparkleIcon = ({ className = "w-4 h-4 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <path
+      d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
+      fill="#FDE047"
+      stroke="#7C4A2D"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const CustomCakeIcon = ({ className = "w-5 h-5 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <rect x="4" y="11" width="16" height="9" rx="2.5" fill="#7C4A2D" stroke="#4A2C18" strokeWidth="1.8" />
+    <path d="M4 13C4 11.5 5.5 11 7 11H17C18.5 11 20 11.5 20 13V14.5C20 15.5 18.5 15.5 18.5 14.2C18.5 13.5 17 13.5 17 14.8C17 16 15 16 15 14.5C15 13.5 13.5 13.5 13.5 14.8C13.5 16 11.5 16 11.5 14.5C11.5 13.5 10 13.5 10 14.8C10 16 8 16 8 14.5C8 13.5 6.5 13.5 6.5 14.8C6.5 15.5 4 15.5 4 14.5V13Z" fill="#E9D5FF" />
+    <rect x="11" y="6" width="2" height="5" rx="1" fill="#C084FC" stroke="#4A2C18" strokeWidth="1.2" />
+    <path d="M12 2C10.8 3.5 10.8 5 12 5.6C13.2 5 13.2 3.5 12 2Z" fill="#FB923C" />
+  </svg>
+);
+
+const CustomFlowerIcon = ({ className = "w-4 h-4 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    {[0, 72, 144, 216, 288].map((deg) => (
+      <ellipse
+        key={deg}
+        cx="12"
+        cy="6.5"
+        rx="3.2"
+        ry="4.5"
+        transform={`rotate(${deg} 12 12)`}
+        fill="#D8B4FE"
+        stroke="#5C3A21"
+        strokeWidth="1.5"
+      />
+    ))}
+    <circle cx="12" cy="12" r="3.2" fill="#FDE047" stroke="#5C3A21" strokeWidth="1.5" />
+  </svg>
+);
+
+const CustomStarIcon = ({ className = "w-4 h-4 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <path
+      d="M12 2.5L14.9 8.5L21.5 9.4L16.7 14L17.9 20.5L12 17.4L6.1 20.5L7.3 14L2.5 9.4L9.1 8.5L12 2.5Z"
+      fill="#FDE047"
+      stroke="#5C3A21"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const CustomEnvelopeIcon = ({ className = "w-5 h-5 inline-block align-text-bottom mx-0.5" }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <rect x="3" y="5" width="18" height="14" rx="3" fill="#EDE9FE" stroke="#5C3A21" strokeWidth="1.8" />
+    <path d="M3.5 6.5L12 13L20.5 6.5" stroke="#5C3A21" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="13" r="2.2" fill="#C084FC" stroke="#5C3A21" strokeWidth="1.2" />
+  </svg>
+);
+
+// ============================================================================
+// KAWAII / ANIME VECTOR ILLUSTRATIONS (Custom SVG Components for every page)
+// ============================================================================
+
+const FloatingDecorations = () => {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Soft Pastel Gradient Orbs */}
+      <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#E6D5F7] rounded-full mix-blend-multiply filter blur-3xl opacity-60 animate-pulse" />
+      <div className="absolute top-1/3 -right-24 w-80 h-80 bg-[#F3E8FF] rounded-full mix-blend-multiply filter blur-3xl opacity-70" />
+      <div className="absolute -bottom-24 left-1/4 w-96 h-96 bg-[#FDE8E8] rounded-full mix-blend-multiply filter blur-3xl opacity-50" />
+
+      {/* Floating Kawaii Butterflies, Stars & Balloons */}
+      <svg className="absolute top-12 left-[8%] w-10 h-10 text-[#A78BFA] animate-float-slow opacity-75" viewBox="0 0 64 64" fill="none">
+        <path d="M32 32C24 14 6 12 8 28C9 36 22 36 32 32Z" fill="#C4B5FD" stroke="#6D28D9" strokeWidth="2"/>
+        <path d="M32 32C40 14 58 12 56 28C55 36 42 36 32 32Z" fill="#DDD6FE" stroke="#6D28D9" strokeWidth="2"/>
+        <path d="M32 32C22 36 12 48 22 52C28 54 31 42 32 32Z" fill="#EDE9FE" stroke="#6D28D9" strokeWidth="2"/>
+        <path d="M32 32C42 36 52 48 42 52C36 54 33 42 32 32Z" fill="#C4B5FD" stroke="#6D28D9" strokeWidth="2"/>
+        <line x1="32" y1="22" x2="32" y2="44" stroke="#4C1D95" strokeWidth="2.5" strokeLinecap="round"/>
+      </svg>
+
+      <svg className="absolute top-24 right-[10%] w-12 h-16 animate-float-delayed opacity-80" viewBox="0 0 64 90" fill="none">
+        <ellipse cx="32" cy="28" rx="20" ry="24" fill="#D8B4FE" stroke="#7E22CE" strokeWidth="2"/>
+        <ellipse cx="25" cy="20" rx="4" ry="7" transform="rotate(-20 25 20)" fill="#FFFFFF" opacity="0.7"/>
+        <path d="M29 52L35 52L32 57Z" fill="#A855F7"/>
+        <path d="M32 57C32 68 26 74 34 86" stroke="#7E22CE" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+
+      <svg className="absolute bottom-20 left-[12%] w-11 h-14 animate-float-slow opacity-75" viewBox="0 0 64 90" fill="none">
+        <ellipse cx="32" cy="28" rx="18" ry="22" fill="#FBCFE8" stroke="#9D174D" strokeWidth="2"/>
+        <ellipse cx="26" cy="20" rx="3.5" ry="6" transform="rotate(-20 26 20)" fill="#FFFFFF" opacity="0.8"/>
+        <path d="M32 50C30 64 36 72 30 85" stroke="#9D174D" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+
+      {/* Twinkling Sparkle Stars */}
+      <svg className="absolute top-[18%] left-[25%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#C084FC" />
+      </svg>
+      <svg className="absolute top-[40%] right-[18%] w-6 h-6 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#FDE047" stroke="#7C4A2D" strokeWidth="1.2" />
+      </svg>
+      <svg className="absolute bottom-[28%] right-[24%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#A855F7" />
+      </svg>
+      <svg className="absolute top-[65%] left-[15%] w-4 h-4 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#D8B4FE" />
+      </svg>
+    </div>
+  );
+};
+
+// Kawaii Anime Chibi Bunny Mascot with Chocolate & Lavender Bow
+const KawaiiChibiMascot = ({ mood = 'happy', className = 'w-28 h-28' }) => (
+  <svg viewBox="0 0 160 160" className={className} fill="none">
+    {/* Bunny Ears */}
+    <path d="M52 68C42 26 56 14 66 22C74 28 70 54 68 68" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3.5" strokeLinecap="round"/>
+    <path d="M56 60C50 34 57 24 62 29C66 34 64 50 63 60" fill="#F3E8FF"/>
+    <path d="M108 68C118 26 104 14 94 22C86 28 90 54 92 68" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3.5" strokeLinecap="round"/>
+    <path d="M104 60C110 34 103 24 98 29C94 34 96 50 97 60" fill="#F3E8FF"/>
+
+    {/* Lavender Ribbon Bow on Left Ear */}
+    <path d="M46 46L32 38L35 54L46 46Z" fill="#C084FC" stroke="#5C3A21" strokeWidth="2.5" strokeLinejoin="round"/>
+    <path d="M46 46L58 36L57 52L46 46Z" fill="#C084FC" stroke="#5C3A21" strokeWidth="2.5" strokeLinejoin="round"/>
+    <circle cx="46" cy="46" r="4" fill="#FDE047" stroke="#5C3A21" strokeWidth="2"/>
+
+    {/* Chibi Head */}
+    <ellipse cx="80" cy="96" rx="46" ry="38" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3.5"/>
+
+    {/* Cute Anime Eyes */}
+    {mood === 'wish' ? (
+      <>
+        <path d="M54 94C58 88 66 88 70 94" stroke="#5C3A21" strokeWidth="3.5" strokeLinecap="round"/>
+        <path d="M90 94C94 88 102 88 106 94" stroke="#5C3A21" strokeWidth="3.5" strokeLinecap="round"/>
+      </>
+    ) : (
+      <>
+        <ellipse cx="62" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
+        <circle cx="60" cy="91" r="2.5" fill="#FFFFFF"/>
+        <circle cx="64" cy="96" r="1.2" fill="#FFFFFF"/>
+        <ellipse cx="98" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
+        <circle cx="96" cy="91" r="2.5" fill="#FFFFFF"/>
+        <circle cx="100" cy="96" r="1.2" fill="#FFFFFF"/>
+      </>
+    )}
+
+    {/* Rosy Pastel Cheeks */}
+    <ellipse cx="48" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
+    <ellipse cx="112" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
+
+    {/* Kawaii Cat/Bunny Mouth */}
+    <path d="M74 104C76 108 80 108 80 104C80 108 84 108 86 104" stroke="#5C3A21" strokeWidth="3" strokeLinecap="round"/>
+
+    {/* Little Chocolate Collar & Paw */}
+    <path d="M54 130C62 142 98 142 106 130" fill="#7C4A2D" stroke="#5C3A21" strokeWidth="3"/>
+    <circle cx="80" cy="136" r="5" fill="#C084FC" stroke="#5C3A21" strokeWidth="2"/>
+  </svg>
+);
+
+// Page 1: Kawaii Lavender & Chocolate Gift Box Illustration
+const GiftBoxIllustration = ({ isOpen }) => (
+  <div className="relative flex flex-col items-center justify-center my-2 select-none">
+    <svg viewBox="0 0 280 260" className="w-64 h-60 sm:w-72 sm:h-68 drop-shadow-xl overflow-visible">
+      {/* Glow Behind Box */}
+      <circle cx="140" cy="150" r="95" fill="#E9D5FF" opacity="0.55" />
+
+      {/* Pop-up Chibi Bunny & Sparkles when opened */}
+      <g className={`transition-all duration-700 ease-out ${isOpen ? 'opacity-100 -translate-y-12 scale-100' : 'opacity-0 translate-y-6 scale-75'}`}>
+        {/* Bunny Ears */}
+        <path d="M116 105C108 72 120 62 128 70C134 76 131 95 129 105" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3"/>
+        <path d="M164 105C172 72 160 62 152 70C146 76 149 95 151 105" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3"/>
+        {/* Bunny Head */}
+        <ellipse cx="140" cy="122" rx="34" ry="27" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3"/>
+        <circle cx="127" cy="120" r="4.5" fill="#4A2C18"/>
+        <circle cx="125.5" cy="118.5" r="1.8" fill="#FFF"/>
+        <circle cx="153" cy="120" r="4.5" fill="#4A2C18"/>
+        <circle cx="151.5" cy="118.5" r="1.8" fill="#FFF"/>
+        <ellipse cx="117" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
+        <ellipse cx="163" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
+        <path d="M135 128C137 131 140 131 140 128C140 131 143 131 145 128" stroke="#5C3A21" strokeWidth="2.5" strokeLinecap="round"/>
+        {/* Custom Drawn Floating Hearts & Stars */}
+        <g transform="translate(82, 72)" className="animate-bounce">
+          <path d="M10 17C10 17 2 12 2 6.8C2 4.2 4 2.5 6.4 2.5C7.8 2.5 9.1 3.3 10 4.4C10.9 3.3 12.2 2.5 13.6 2.5C16 2.5 18 4.2 18 6.8C18 12 10 17 10 17Z" fill="#C084FC" stroke="#5C3A21" strokeWidth="1.8"/>
+        </g>
+        <g transform="translate(178, 68)" className="animate-pulse">
+          <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#FDE047" stroke="#5C3A21" strokeWidth="1.6"/>
+        </g>
+        <g transform="translate(131, 36)">
+          <path d="M9 0L11.5 6.2L18 7.2L13.2 11.8L14.4 18.2L9 15L3.6 18.2L4.8 11.8L0 7.2L6.5 6.2L9 0Z" fill="#FBCFE8" stroke="#5C3A21" strokeWidth="1.6"/>
+        </g>
+      </g>
+
+      {/* Gift Box Base (Lavender Pastel with Chocolate Trim) */}
+      <rect x="65" y="135" width="150" height="100" rx="14" fill="#D8B4FE" stroke="#5C3A21" strokeWidth="3.5"/>
+      {/* Decorative Polka Dots on Box */}
+      <circle cx="88" cy="160" r="4" fill="#F3E8FF"/>
+      <circle cx="88" cy="205" r="4" fill="#F3E8FF"/>
+      <circle cx="192" cy="160" r="4" fill="#F3E8FF"/>
+      <circle cx="192" cy="205" r="4" fill="#F3E8FF"/>
+      {/* Vertical Chocolate-Cream Ribbon */}
+      <rect x="126" y="135" width="28" height="100" fill="#7C4A2D" stroke="#5C3A21" strokeWidth="3"/>
+      <rect x="136" y="135" width="8" height="100" fill="#FDE68A" opacity="0.6"/>
+
+      {/* Gift Box Lid (Animates up and tilts when opened) */}
+      <g className={`transition-all duration-700 origin-bottom-left ${isOpen ? '-translate-y-16 -rotate-12 opacity-90' : 'translate-y-0 rotate-0'}`}>
+        <rect x="57" y="112" width="166" height="30" rx="10" fill="#C084FC" stroke="#5C3A21" strokeWidth="3.5"/>
+        <rect x="124" y="112" width="32" height="30" fill="#7C4A2D" stroke="#5C3A21" strokeWidth="3"/>
+        
+        {/* Big Kawaii Ribbon Bow on Top */}
+        <path d="M140 112C115 80 82 90 95 112C105 116 125 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" strokeWidth="3.5"/>
+        <path d="M140 112C165 80 198 90 185 112C175 116 155 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" strokeWidth="3.5"/>
+        <circle cx="140" cy="108" r="11" fill="#A855F7" stroke="#5C3A21" strokeWidth="3"/>
+        <circle cx="137" cy="105" r="3" fill="#FFF" opacity="0.7"/>
+      </g>
+
+      {/* Date Tag "24/12" Hanging on Ribbon */}
+      <g transform="translate(166, 148) rotate(10)">
+        <rect x="0" y="0" width="52" height="28" rx="8" fill="#FFFBEB" stroke="#5C3A21" strokeWidth="2.5"/>
+        <circle cx="8" cy="14" r="3" fill="#C084FC"/>
+        <text x="31" y="18" textAnchor="middle" fill="#5C3A21" fontSize="12" fontWeight="800" fontFamily="sans-serif">24/12</text>
+      </g>
+    </svg>
+  </div>
+);
+
+// Page 2: 2-Tier Chocolate & Lavender Strawberry Birthday Cake with Interactive Candles
+const BirthdayCakeIllustration = ({ candlesLit, showSmoke }) => (
+  <div className="relative flex flex-col items-center justify-center my-2 select-none">
+    <svg viewBox="0 0 320 290" className="w-72 h-68 sm:w-80 sm:h-72 drop-shadow-xl overflow-visible">
+      {/* Cake Stand */}
+      <ellipse cx="160" cy="258" rx="115" ry="16" fill="#EDE9FE" stroke="#5C3A21" strokeWidth="3.5"/>
+      <path d="M142 238L135 256H185L178 238Z" fill="#DDD6FE" stroke="#5C3A21" strokeWidth="3"/>
+      <ellipse cx="160" cy="236" rx="125" ry="18" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3.5"/>
+
+      {/* Bottom Tier (Rich Chocolate Sponge with Lavender Cream Frosting) */}
+      <rect x="65" y="165" width="190" height="70" rx="16" fill="#6B3E26" stroke="#4A2C18" strokeWidth="3.5"/>
+      {/* Lavender Cream Drips on Bottom Tier */}
+      <path d="M65 178C65 166 78 165 90 165H230C242 165 255 166 255 178V188C255 196 243 196 243 187C243 181 232 181 232 190C232 200 218 200 218 188C218 180 205 180 205 192C205 202 190 202 190 189C190 181 176 181 176 191C176 201 160 201 160 188C160 180 145 180 145 192C145 202 130 202 130 189C130 181 115 181 115 191C115 200 100 200 100 188C100 180 86 180 86 190C86 198 65 196 65 186V178Z" fill="#D8B4FE" stroke="#4A2C18" strokeWidth="3"/>
+      {/* Cute Cream Pearls at Base */}
+      {[82, 104, 126, 148, 170, 192, 214, 236].map((cx, i) => (
+        <circle key={i} cx={cx} cy="232" r="7" fill="#FFFDF9" stroke="#4A2C18" strokeWidth="2.5"/>
+      ))}
+
+      {/* Top Tier (Velvet Chocolate with Creamy Ganache Drips) */}
+      <rect x="98" y="102" width="124" height="64" rx="14" fill="#7C4A2D" stroke="#4A2C18" strokeWidth="3.5"/>
+      <path d="M98 114C98 103 108 102 118 102H202C212 102 222 103 222 114V123C222 130 212 130 212 122C212 116 200 116 200 126C200 134 186 134 186 123C186 116 172 116 172 127C172 135 156 135 156 123C156 116 142 116 142 126C142 134 126 134 126 122C126 116 112 116 112 125C112 132 98 130 98 122V114Z" fill="#FFFDF9" stroke="#4A2C18" strokeWidth="3"/>
+
+      {/* Kawaii Face on Bottom Chocolate Tier */}
+      <circle cx="142" cy="212" r="4" fill="#FFFDF9"/>
+      <circle cx="178" cy="212" r="4" fill="#FFFDF9"/>
+      <ellipse cx="132" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
+      <ellipse cx="188" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
+      <path d="M155 215C157 219 163 219 165 215" stroke="#FFFDF9" strokeWidth="2.5" strokeLinecap="round"/>
+
+      {/* Kawaii Strawberries on Top & Middle */}
+      {[
+        { x: 112, y: 92 },
+        { x: 160, y: 90 },
+        { x: 208, y: 92 },
+        { x: 82, y: 156 },
+        { x: 238, y: 156 },
+      ].map((berry, idx) => (
+        <g key={idx} transform={`translate(${berry.x}, ${berry.y})`}>
+          <path d="M0 -8C8 -8 10 2 0 11C-10 2 -8 -8 0 -8Z" fill="#FB7185" stroke="#4A2C18" strokeWidth="2"/>
+          <path d="M-6 -8L0 -4L6 -8L3 -11L0 -8L-3 -11Z" fill="#4ADE80" stroke="#4A2C18" strokeWidth="1.5"/>
           <circle cx="-2" cy="-2" r="0.8" fill="#FFF"/>
           <circle cx="2" cy="1" r="0.8" fill="#FFF"/>
           <circle cx="-1" cy="4" r="0.8" fill="#FFF"/>
-        </g>`).join('');
+        </g>
+      ))}
 
-      const candles = [132, 160, 188].map((cx, idx) => `
-        <g transform="translate(${cx}, 62)">
-          <rect x="-5" y="0" width="10" height="38" rx="4" fill="${idx === 1 ? '#C084FC' : '#FBCFE8'}" stroke="#4A2C18" stroke-width="2.2"/>
-          <line x1="-5" y1="10" x2="5" y2="14" stroke="#FFF" stroke-width="2"/>
-          <line x1="-5" y1="22" x2="5" y2="26" stroke="#FFF" stroke-width="2"/>
-          <line x1="0" y1="0" x2="0" y2="-6" stroke="#4A2C18" stroke-width="2" stroke-linecap="round"/>
-          ${candlesLit ? `
-            <g class="animate-flicker">
+      {/* Three Pastel Birthday Candles on Top Tier */}
+      {[132, 160, 188].map((cx, idx) => (
+        <g key={idx} transform={`translate(${cx}, 62)`}>
+          {/* Candle Body */}
+          <rect x="-5" y="0" width="10" height="38" rx="4" fill={idx === 1 ? '#C084FC' : '#FBCFE8'} stroke="#4A2C18" strokeWidth="2.2"/>
+          <line x1="-5" y1="10" x2="5" y2="14" stroke="#FFF" strokeWidth="2"/>
+          <line x1="-5" y1="22" x2="5" y2="26" stroke="#FFF" strokeWidth="2"/>
+          {/* Wick */}
+          <line x1="0" y1="0" x2="0" y2="-6" stroke="#4A2C18" strokeWidth="2" strokeLinecap="round"/>
+
+          {/* Glowing Flame when lit */}
+          {candlesLit && (
+            <g className="animate-flicker">
               <ellipse cx="0" cy="-16" rx="10" ry="14" fill="#FDE047" opacity="0.35"/>
-              <path d="M0 -26C-6 -18 -6 -10 0 -7C6 -10 6 -18 0 -26Z" fill="#FB923C" stroke="#EA580C" stroke-width="1"/>
+              <path d="M0 -26C-6 -18 -6 -10 0 -7C6 -10 6 -18 0 -26Z" fill="#FB923C" stroke="#EA580C" strokeWidth="1"/>
               <path d="M0 -21C-3 -16 -3 -11 0 -9C3 -11 3 -16 0 -21Z" fill="#FEF08A"/>
-            </g>` : ''}
-          ${(!candlesLit && showSmoke) ? `
-            <g class="animate-smoke">
-              <path d="M0 -8C-5 -16 5 -22 -1 -32" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+            </g>
+          )}
+
+          {/* Rising Smoke Wisps after blowing out */}
+          {!candlesLit && showSmoke && (
+            <g className="animate-smoke">
+              <path d="M0 -8C-5 -16 5 -22 -1 -32" stroke="#9CA3AF" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.75"/>
               <circle cx="2" cy="-38" r="2.5" fill="#D1D5DB" opacity="0.6"/>
-            </g>` : ''}
-        </g>`).join('');
-
-      return `
-        <div class="relative flex flex-col items-center justify-center my-2 select-none">
-          <svg viewBox="0 0 320 290" class="w-72 h-68 sm:w-80 sm:h-72 drop-shadow-xl overflow-visible">
-            <ellipse cx="160" cy="258" rx="115" ry="16" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3.5"/>
-            <path d="M142 238L135 256H185L178 238Z" fill="#DDD6FE" stroke="#5C3A21" stroke-width="3"/>
-            <ellipse cx="160" cy="236" rx="125" ry="18" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5"/>
-            <rect x="65" y="165" width="190" height="70" rx="16" fill="#6B3E26" stroke="#4A2C18" stroke-width="3.5"/>
-            <path d="M65 178C65 166 78 165 90 165H230C242 165 255 166 255 178V188C255 196 243 196 243 187C243 181 232 181 232 190C232 200 218 200 218 188C218 180 205 180 205 192C205 202 190 202 190 189C190 181 176 181 176 191C176 201 160 201 160 188C160 180 145 180 145 192C145 202 130 202 130 189C130 181 115 181 115 191C115 200 100 200 100 188C100 180 86 180 86 190C86 198 65 196 65 186V178Z" fill="#D8B4FE" stroke="#4A2C18" stroke-width="3"/>
-            ${pearls}
-            <rect x="98" y="102" width="124" height="64" rx="14" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3.5"/>
-            <path d="M98 114C98 103 108 102 118 102H202C212 102 222 103 222 114V123C222 130 212 130 212 122C212 116 200 116 200 126C200 134 186 134 186 123C186 116 172 116 172 127C172 135 156 135 156 123C156 116 142 116 142 126C142 134 126 134 126 122C126 116 112 116 112 125C112 132 98 130 98 122V114Z" fill="#FFFDF9" stroke="#4A2C18" stroke-width="3"/>
-            <circle cx="142" cy="212" r="4" fill="#FFFDF9"/>
-            <circle cx="178" cy="212" r="4" fill="#FFFDF9"/>
-            <ellipse cx="132" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
-            <ellipse cx="188" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
-            <path d="M155 215C157 219 163 219 165 215" stroke="#FFFDF9" stroke-width="2.5" stroke-linecap="round"/>
-            ${berries}
-            ${candles}
-          </svg>
-        </div>`;
-    }
-
-    function getBouquetHTML(selectedIndex, hasWish) {
-      const flowers = [
-        { id: 0, x: 92, y: 128, scale: 0.96, color: '#DDD6FE', center: '#FDE047' },
-        { id: 1, x: 132, y: 86, scale: 1.04, color: '#C084FC', center: '#FEF08A' },
-        { id: 2, x: 180, y: 74, scale: 1.15, color: '#A855F7', center: '#FDE047' },
-        { id: 3, x: 228, y: 86, scale: 1.04, color: '#F472B6', center: '#FEF08A' },
-        { id: 4, x: 268, y: 128, scale: 0.96, color: '#E879F9', center: '#FDE047' },
-        { id: 5, x: 112, y: 158, scale: 1.0, color: '#FBCFE8', center: '#F59E0B' },
-        { id: 6, x: 154, y: 122, scale: 1.08, color: '#E9D5FF', center: '#FDE047' },
-        { id: 7, x: 206, y: 122, scale: 1.08, color: '#D8B4FE', center: '#FEF08A' },
-        { id: 8, x: 248, y: 158, scale: 1.0, color: '#C084FC', center: '#F59E0B' },
-        { id: 9, x: 145, y: 168, scale: 1.02, color: '#A855F7', center: '#FEF08A' },
-        { id: 10, x: 180, y: 154, scale: 1.12, color: '#F472B6', center: '#FDE047' },
-        { id: 11, x: 215, y: 168, scale: 1.02, color: '#DDD6FE', center: '#F59E0B' },
-      ];
-
-      const lavenderSprigs = [
-        { x: 78, y: 105, rot: -38 },
-        { x: 108, y: 74, rot: -22 },
-        { x: 252, y: 74, rot: 22 },
-        { x: 282, y: 105, rot: 38 },
-      ].map(s => `
-        <g transform="translate(${s.x}, ${s.y}) rotate(${s.rot})">
-          <line x1="0" y1="0" x2="0" y2="36" stroke="#4D7C0F" stroke-width="2.5" stroke-linecap="round"/>
-          <ellipse cx="-4" cy="6" rx="4" ry="3" fill="#A855F7" stroke="#5C3A21" stroke-width="1.5"/>
-          <ellipse cx="4" cy="10" rx="4" ry="3" fill="#C084FC" stroke="#5C3A21" stroke-width="1.5"/>
-          <ellipse cx="-4" cy="15" rx="4.5" ry="3.2" fill="#9333EA" stroke="#5C3A21" stroke-width="1.5"/>
-          <ellipse cx="4" cy="19" rx="4.5" ry="3.2" fill="#A855F7" stroke="#5C3A21" stroke-width="1.5"/>
-          <circle cx="0" cy="2" r="3.5" fill="#D8B4FE" stroke="#5C3A21" stroke-width="1.5"/>
-        </g>`).join('');
-
-      const babyBreath = [
-        { x: 118, y: 112 }, { x: 156, y: 94 }, { x: 204, y: 94 },
-        { x: 242, y: 112 }, { x: 134, y: 142 }, { x: 226, y: 142 },
-        { x: 180, y: 114 }, { x: 164, y: 176 }, { x: 196, y: 176 }
-      ].map(d => `
-        <g transform="translate(${d.x}, ${d.y})">
-          <circle cx="0" cy="0" r="5" fill="#FFFDF9" stroke="#5C3A21" stroke-width="1.8"/>
-          <circle cx="0" cy="0" r="2" fill="#FDE047"/>
-        </g>`).join('');
-
-      const flowerNodes = flowers.map(f => {
-        const isSel = selectedIndex === f.id;
-        const sc = isSel ? f.scale * 1.18 : f.scale;
-        const petals = [0, 72, 144, 216, 288].map(a =>
-          `<ellipse cx="0" cy="-15" rx="10.5" ry="14" transform="rotate(${a})" fill="${f.color}" stroke="#5C3A21" stroke-width="2.3"/>`
-        ).join('');
-        return `
-          <g transform="translate(${f.x}, ${f.y}) scale(${sc})" onclick="selectFlower(${f.id})" class="flower-node">
-            <circle cx="0" cy="0" r="26" fill="${f.color}" opacity="${isSel ? 0.38 : 0.16}" class="animate-ping" style="animation-duration:3s"/>
-            ${petals}
-            <circle cx="0" cy="0" r="11" fill="${f.center}" stroke="#5C3A21" stroke-width="2.3"/>
-            <circle cx="-3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
-            <circle cx="3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
-            <path d="M-2.2 2.2C-0.8 4 0.8 4 2.2 2.2" stroke="#5C3A21" stroke-width="1.5" stroke-linecap="round"/>
-          </g>`;
-      }).join('');
-
-      return `
-        <div class="relative flex flex-col items-center justify-center select-none">
-          <svg viewBox="0 0 360 325" class="w-80 h-76 sm:w-96 sm:h-84 drop-shadow-xl overflow-visible">
-            <circle cx="180" cy="140" r="122" fill="#F3E8FF" opacity="0.75"/>
-            <path d="M78 140L180 300L282 140C240 105 120 105 78 140Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M92 144L180 288L268 144C232 116 128 116 92 144Z" fill="#F5F3FF" stroke="#C084FC" stroke-width="2" stroke-linejoin="round"/>
-            <g stroke="#4D7C0F" stroke-width="4" stroke-linecap="round">
-              <line x1="92" y1="130" x2="174" y2="235"/>
-              <line x1="132" y1="90" x2="176" y2="235"/>
-              <line x1="180" y1="78" x2="180" y2="238"/>
-              <line x1="228" y1="90" x2="184" y2="235"/>
-              <line x1="268" y1="130" x2="186" y2="235"/>
-              <line x1="112" y1="160" x2="176" y2="235"/>
-              <line x1="248" y1="160" x2="184" y2="235"/>
             </g>
-            <ellipse cx="76" cy="148" rx="18" ry="9" transform="rotate(-35 76 148)" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
-            <ellipse cx="284" cy="148" rx="18" ry="9" transform="rotate(35 284 148)" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
-            <ellipse cx="96" cy="176" rx="16" ry="8" transform="rotate(-20 96 176)" fill="#4ADE80" stroke="#3F6212" stroke-width="2.5"/>
-            <ellipse cx="264" cy="176" rx="16" ry="8" transform="rotate(20 264 176)" fill="#4ADE80" stroke="#3F6212" stroke-width="2.5"/>
-            <ellipse cx="180" cy="60" rx="8" ry="15" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
-            ${lavenderSprigs}
-            ${babyBreath}
-            ${flowerNodes}
-            <path d="M98 188L180 300L180 208Z" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M262 188L180 300L180 208Z" fill="#F3E8FF" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
-            <g transform="translate(180, 232)">
-              <path d="M0 0L-30 -17L-23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3" stroke-linejoin="round"/>
-              <path d="M0 0L30 -17L23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3" stroke-linejoin="round"/>
-              <path d="M-4 4L-19 38" stroke="#7C4A2D" stroke-width="6" stroke-linecap="round"/>
-              <path d="M4 4L19 38" stroke="#7C4A2D" stroke-width="6" stroke-linecap="round"/>
-              <circle cx="0" cy="0" r="8.5" fill="#C084FC" stroke="#4A2C18" stroke-width="2.5"/>
-            </g>
-          </svg>
-          <p class="text-xs sm:text-sm font-semibold text-[#6D28D9] bg-white/85 px-4 py-1.5 rounded-full border border-[#DDD6FE] shadow-sm -mt-1 animate-bounce flex items-center gap-1.5">
-            ${svgSparkle('w-4 h-4')}
-            <span>${hasWish ? 'แตะที่ดอกไม้ดอกไหนก็ได้เพื่อเปิดอ่านคำอธิษฐาน' : 'แตะที่ดอกไม้เพื่อดูคำอธิษฐาน'}</span>
-            ${svgSparkle('w-4 h-4')}
-          </p>
-        </div>`;
-    }
+          )}
+        </g>
+      ))}
+    </svg>
+  </div>
+);
 
-    function getEnvelopeHTML() {
-      return `
-        <div onclick="openEnvelope()" class="relative flex flex-col items-center justify-center cursor-pointer group select-none my-2" role="button" tabindex="0">
-          <svg viewBox="0 0 280 200" class="w-64 h-46 sm:w-72 sm:h-52 drop-shadow-lg transition-transform duration-300 group-hover:scale-105 overflow-visible">
-            <rect x="25" y="45" width="230" height="140" rx="16" fill="#DDD6FE" stroke="#5C3A21" stroke-width="3.5"/>
-            <g>
-              <rect x="42" y="55" width="196" height="115" rx="10" fill="#FFFDF9" stroke="#5C3A21" stroke-width="2.5"/>
-              <text x="140" y="86" text-anchor="middle" fill="#7E22CE" font-size="14" font-weight="bold">For P'Frame</text>
-              <line x1="65" y1="102" x2="215" y2="102" stroke="#E9D5FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="65" y1="116" x2="195" y2="116" stroke="#E9D5FF" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <path d="M25 55L140 125L25 180Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M255 55L140 125L255 180Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M25 180L140 112L255 180Z" fill="#F3E8FF" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M25 50L140 128L255 50Z" fill="#C084FC" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
-            <g transform="translate(140, 118)">
-              <circle cx="0" cy="0" r="20" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3"/>
-              <path d="M0 8C0 8 -9 1 -9 -4C-9 -8 -5 -10 -2 -7L0 -5L2 -7C5 -10 9 -8 9 -4C9 1 0 8 0 8Z" fill="#F3E8FF"/>
-            </g>
-          </svg>
-        </div>`;
-    }
+// Page 4: Fuller Interactive Anime Lavender & Chocolate-Cosmos Wish Bouquet
+const WishBouquetIllustration = ({ onFlowerClick, selectedIndex, hasWish }) => {
+  const flowers = [
+    // Back & Outer Layer (Lush volume)
+    { id: 0, x: 92, y: 128, scale: 0.96, color: '#DDD6FE', center: '#FDE047', label: 'Lavender Mist' },
+    { id: 1, x: 132, y: 86, scale: 1.04, color: '#C084FC', center: '#FEF08A', label: 'Starlight Blossom' },
+    { id: 2, x: 180, y: 74, scale: 1.15, color: '#A855F7', center: '#FDE047', label: 'Royal Lavender' },
+    { id: 3, x: 228, y: 86, scale: 1.04, color: '#F472B6', center: '#FEF08A', label: 'Sweet Sakura' },
+    { id: 4, x: 268, y: 128, scale: 0.96, color: '#E879F9', center: '#FDE047', label: 'Dream Violet' },
+    // Middle Layer
+    { id: 5, x: 112, y: 158, scale: 1.0, color: '#FBCFE8', center: '#F59E0B', label: 'Pastel Rose' },
+    { id: 6, x: 154, y: 122, scale: 1.08, color: '#E9D5FF', center: '#FDE047', label: 'Moonlight Daisy' },
+    { id: 7, x: 206, y: 122, scale: 1.08, color: '#D8B4FE', center: '#FEF08A', label: 'Velvet Cosmos' },
+    { id: 8, x: 248, y: 158, scale: 1.0, color: '#C084FC', center: '#F59E0B', label: 'Sugar Berry' },
+    // Front Center Layer
+    { id: 9, x: 145, y: 168, scale: 1.02, color: '#A855F7', center: '#FEF08A', label: 'Choco-Lavender' },
+    { id: 10, x: 180, y: 154, scale: 1.12, color: '#F472B6', center: '#FDE047', label: 'Heart Bloom' },
+    { id: 11, x: 215, y: 168, scale: 1.02, color: '#DDD6FE', center: '#F59E0B', label: 'Cream Puff' },
+  ];
 
-    // ------------------------------------------------------------------------
-    // 4. CONFETTI BURST CONTROLLER
-    // ------------------------------------------------------------------------
-    let confettiTimeout = null;
-    function triggerConfetti(durationMs = 3500) {
-      const container = document.getElementById('confetti-container');
+  const lavenderSprigs = [
+    { x: 78, y: 105, rot: -38 },
+    { x: 108, y: 74, rot: -22 },
+    { x: 252, y: 74, rot: 22 },
+    { x: 282, y: 105, rot: 38 },
+  ];
+
+  return (
+    <div className="relative flex flex-col items-center justify-center select-none">
+      <svg viewBox="0 0 360 325" className="w-80 h-76 sm:w-96 sm:h-84 drop-shadow-xl overflow-visible">
+        {/* Soft Halo */}
+        <circle cx="180" cy="140" r="122" fill="#F3E8FF" opacity="0.75"/>
+
+        {/* Bouquet Wrapping Paper (Back Cone) */}
+        <path d="M78 140L180 300L282 140C240 105 120 105 78 140Z" fill="#EDE9FE" stroke="#5C3A21" strokeWidth="3.5" strokeLinejoin="round"/>
+        <path d="M92 144L180 288L268 144C232 116 128 116 92 144Z" fill="#F5F3FF" stroke="#C084FC" strokeWidth="2" strokeLinejoin="round"/>
+
+        {/* Green Stems & Lush Foliage */}
+        <g stroke="#4D7C0F" strokeWidth="4" strokeLinecap="round">
+          <line x1="92" y1="130" x2="174" y2="235"/>
+          <line x1="132" y1="90" x2="176" y2="235"/>
+          <line x1="180" y1="78" x2="180" y2="238"/>
+          <line x1="228" y1="90" x2="184" y2="235"/>
+          <line x1="268" y1="130" x2="186" y2="235"/>
+          <line x1="112" y1="160" x2="176" y2="235"/>
+          <line x1="248" y1="160" x2="184" y2="235"/>
+        </g>
+
+        {/* Lush Leaves around Bouquet */}
+        <ellipse cx="76" cy="148" rx="18" ry="9" transform="rotate(-35 76 148)" fill="#86EFAC" stroke="#3F6212" strokeWidth="2.5"/>
+        <ellipse cx="284" cy="148" rx="18" ry="9" transform="rotate(35 284 148)" fill="#86EFAC" stroke="#3F6212" strokeWidth="2.5"/>
+        <ellipse cx="96" cy="176" rx="16" ry="8" transform="rotate(-20 96 176)" fill="#4ADE80" stroke="#3F6212" strokeWidth="2.5"/>
+        <ellipse cx="264" cy="176" rx="16" ry="8" transform="rotate(20 264 176)" fill="#4ADE80" stroke="#3F6212" strokeWidth="2.5"/>
+        <ellipse cx="180" cy="60" rx="8" ry="15" fill="#86EFAC" stroke="#3F6212" strokeWidth="2.5"/>
+
+        {/* Lavender Sprigs Sticking Out for Extra Fullness */}
+        {lavenderSprigs.map((sprig, i) => (
+          <g key={i} transform={`translate(${sprig.x}, ${sprig.y}) rotate(${sprig.rot})`}>
+            <line x1="0" y1="0" x2="0" y2="36" stroke="#4D7C0F" strokeWidth="2.5" strokeLinecap="round"/>
+            <ellipse cx="-4" cy="6" rx="4" ry="3" fill="#A855F7" stroke="#5C3A21" strokeWidth="1.5"/>
+            <ellipse cx="4" cy="10" rx="4" ry="3" fill="#C084FC" stroke="#5C3A21" strokeWidth="1.5"/>
+            <ellipse cx="-4" cy="15" rx="4.5" ry="3.2" fill="#9333EA" stroke="#5C3A21" strokeWidth="1.5"/>
+            <ellipse cx="4" cy="19" rx="4.5" ry="3.2" fill="#A855F7" stroke="#5C3A21" strokeWidth="1.5"/>
+            <circle cx="0" cy="2" r="3.5" fill="#D8B4FE" stroke="#5C3A21" strokeWidth="1.5"/>
+          </g>
+        ))}
+
+        {/* Small Baby's Breath White & Gold Filler Buds */}
+        {[
+          { x: 118, y: 112 }, { x: 156, y: 94 }, { x: 204, y: 94 },
+          { x: 242, y: 112 }, { x: 134, y: 142 }, { x: 226, y: 142 },
+          { x: 180, y: 114 }, { x: 164, y: 176 }, { x: 196, y: 176 }
+        ].map((dot, idx) => (
+          <g key={idx} transform={`translate(${dot.x}, ${dot.y})`}>
+            <circle cx="0" cy="0" r="5" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="1.8"/>
+            <circle cx="0" cy="0" r="2" fill="#FDE047"/>
+          </g>
+        ))}
+
+        {/* Interactive Blooming Kawaii Flowers (12 Full Flowers) */}
+        {flowers.map((flower) => {
+          const isSelected = selectedIndex === flower.id;
+          return (
+            <g
+              key={flower.id}
+              transform={`translate(${flower.x}, ${flower.y}) scale(${isSelected ? flower.scale * 1.18 : flower.scale})`}
+              onClick={() => onFlowerClick(flower.id)}
+              className="cursor-pointer transition-transform duration-300 hover:scale-110"
+              role="button"
+              tabIndex={0}
+              aria-label={`Tap ${flower.label} to view wish`}
+            >
+              {/* Pulsing Ring Hint */}
+              <circle
+                cx="0"
+                cy="0"
+                r="26"
+                fill={flower.color}
+                opacity={isSelected ? 0.38 : 0.16}
+                className="animate-ping"
+                style={{ animationDuration: '3s' }}
+              />
+              {/* 5 Kawaii Petals */}
+              {[0, 72, 144, 216, 288].map((angle) => (
+                <ellipse
+                  key={angle}
+                  cx="0"
+                  cy="-15"
+                  rx="10.5"
+                  ry="14"
+                  transform={`rotate(${angle})`}
+                  fill={flower.color}
+                  stroke="#5C3A21"
+                  strokeWidth="2.3"
+                />
+              ))}
+              {/* Cute Smiley Flower Center */}
+              <circle cx="0" cy="0" r="11" fill={flower.center} stroke="#5C3A21" strokeWidth="2.3"/>
+              <circle cx="-3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
+              <circle cx="3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
+              <path d="M-2.2 2.2C-0.8 4 0.8 4 2.2 2.2" stroke="#5C3A21" strokeWidth="1.5" strokeLinecap="round"/>
+            </g>
+          );
+        })}
+
+        {/* Front Bouquet Wrap (Cream & Lavender Fold) */}
+        <path d="M98 188L180 300L180 208Z" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="3.5" strokeLinejoin="round"/>
+        <path d="M262 188L180 300L180 208Z" fill="#F3E8FF" stroke="#5C3A21" strokeWidth="3.5" strokeLinejoin="round"/>
+
+        {/* Chocolate-Lavender Ribbon Bow tied around Bouquet */}
+        <g transform="translate(180, 232)">
+          <path d="M0 0L-30 -17L-23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" strokeWidth="3" strokeLinejoin="round"/>
+          <path d="M0 0L30 -17L23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" strokeWidth="3" strokeLinejoin="round"/>
+          <path d="M-4 4L-19 38" stroke="#7C4A2D" strokeWidth="6" strokeLinecap="round"/>
+          <path d="M4 4L19 38" stroke="#7C4A2D" strokeWidth="6" strokeLinecap="round"/>
+          <circle cx="0" cy="0" r="8.5" fill="#C084FC" stroke="#4A2C18" strokeWidth="2.5"/>
+        </g>
+      </svg>
+
+      <p className="text-xs sm:text-sm font-semibold text-[#6D28D9] bg-white/85 px-4 py-1.5 rounded-full border border-[#DDD6FE] shadow-sm -mt-1 animate-bounce flex items-center gap-1.5">
+        <CustomSparkleIcon className="w-4 h-4" />
+        <span>{hasWish ? 'แตะที่ดอกไม้ดอกไหนก็ได้เพื่อเปิดอ่านคำอธิษฐาน' : 'แตะที่ดอกไม้เพื่อดูคำอธิษฐาน'}</span>
+        <CustomSparkleIcon className="w-4 h-4" />
+      </p>
+    </div>
+  );
+};
+
+// Page 5: Interactive Anime Lavender Envelope Illustration
+const EnvelopeIllustration = ({ isOpen, onToggle }) => (
+  <div 
+    onClick={onToggle}
+    className="relative flex flex-col items-center justify-center cursor-pointer group select-none my-2"
+    role="button"
+    tabIndex={0}
+    aria-label="Open Birthday Envelope"
+  >
+    <svg viewBox="0 0 280 200" className="w-64 h-46 sm:w-72 sm:h-52 drop-shadow-lg transition-transform duration-300 group-hover:scale-105 overflow-visible">
+      {/* Envelope Back */}
+      <rect x="25" y="45" width="230" height="140" rx="16" fill="#DDD6FE" stroke="#5C3A21" strokeWidth="3.5"/>
+
+      {/* Letter Paper Peeking Out */}
+      <g className={`transition-all duration-700 ${isOpen ? '-translate-y-10' : 'translate-y-0'}`}>
+        <rect x="42" y="55" width="196" height="115" rx="10" fill="#FFFDF9" stroke="#5C3A21" strokeWidth="2.5"/>
+        <text x="140" y="86" textAnchor="middle" fill="#7E22CE" fontSize="14" fontWeight="bold">For P'Frame</text>
+        <line x1="65" y1="102" x2="215" y2="102" stroke="#E9D5FF" strokeWidth="3" strokeLinecap="round"/>
+        <line x1="65" y1="116" x2="195" y2="116" stroke="#E9D5FF" strokeWidth="3" strokeLinecap="round"/>
+      </g>
+
+      {/* Envelope Side & Bottom Flaps */}
+      <path d="M25 55L140 125L25 180Z" fill="#EDE9FE" stroke="#5C3A21" strokeWidth="3" strokeLinejoin="round"/>
+      <path d="M255 55L140 125L255 180Z" fill="#EDE9FE" stroke="#5C3A21" strokeWidth="3" strokeLinejoin="round"/>
+      <path d="M25 180L140 112L255 180Z" fill="#F3E8FF" stroke="#5C3A21" strokeWidth="3.5" strokeLinejoin="round"/>
+
+      {/* Top Flap (Flips Open) */}
+      <path 
+        d={isOpen ? "M25 50L140 5L255 50Z" : "M25 50L140 128L255 50Z"} 
+        fill="#C084FC" 
+        stroke="#5C3A21" 
+        strokeWidth="3.5" 
+        strokeLinejoin="round"
+        className="transition-all duration-500"
+      />
+
+      {/* Chocolate-Lavender Wax Heart Seal */}
+      {!isOpen && (
+        <g transform="translate(140, 118)">
+          <circle cx="0" cy="0" r="20" fill="#7C4A2D" stroke="#4A2C18" strokeWidth="3"/>
+          <path d="M0 8C0 8 -9 1 -9 -4C-9 -8 -5 -10 -2 -7L0 -5L2 -7C5 -10 9 -8 9 -4C9 1 0 8 0 8Z" fill="#F3E8FF"/>
+        </g>
+      )}
+    </svg>
+  </div>
+);
+
+// Confetti Explosion Canvas Overlay
+const ConfettiBurst = ({ active }) => {
+  const [pieces, setPieces] = useState([]);
+
+  useEffect(() => {
+    if (active) {
       const colors = ['#C084FC', '#A855F7', '#F472B6', '#FDE047', '#7C4A2D', '#DDD6FE', '#34D399'];
-      let html = '';
-      for (let i = 0; i < 55; i++) {
-        const left = Math.random() * 100;
-        const delay = Math.random() * 0.5;
-        const dur = 2.2 + Math.random() * 1.8;
-        const color = colors[i % colors.length];
-        const size = 7 + Math.random() * 8;
-        const rotate = Math.random() * 360;
-        const shape = i % 3 === 0 ? 'rounded-full' : i % 3 === 1 ? 'rounded-sm' : 'rotate-45';
-        html += `<div class="absolute top-0 ${shape} animate-confetti-fall" style="left:${left}%;width:${size}px;height:${size * 0.7}px;background-color:${color};animation-delay:${delay}s;animation-duration:${dur}s;transform:rotate(${rotate}deg);"></div>`;
-      }
-      container.innerHTML = html;
-      container.classList.remove('hidden');
-
-      if (confettiTimeout) clearTimeout(confettiTimeout);
-      confettiTimeout = setTimeout(() => {
-        container.classList.add('hidden');
-        container.innerHTML = '';
-      }, durationMs);
+      const generated = Array.from({ length: 55 }).map((_, i) => ({
+        id: i,
+        left: Math.random() * 100,
+        delay: Math.random() * 0.5,
+        duration: 2.2 + Math.random() * 1.8,
+        color: colors[i % colors.length],
+        size: 7 + Math.random() * 8,
+        rotate: Math.random() * 360,
+        shape: i % 3 === 0 ? 'rounded-full' : i % 3 === 1 ? 'rounded-sm' : 'rotate-45',
+      }));
+      setPieces(generated);
+    } else {
+      setPieces([]);
     }
+  }, [active]);
 
-    // ------------------------------------------------------------------------
-    // 5. INTERACTIVE ACTIONS
-    // ------------------------------------------------------------------------
-    function toggleMusic() {
-      const playing = musicPlayer.toggle();
-      state.isMusicPlaying = playing;
-      updateMusicUI();
+  if (!active || pieces.length === 0) return null;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+      {pieces.map((p) => (
+        <div
+          key={p.id}
+          className={`absolute top-0 ${p.shape} animate-confetti-fall`}
+          style={{
+            left: `${p.left}%`,
+            width: `${p.size}px`,
+            height: `${p.size * 0.7}px`,
+            backgroundColor: p.color,
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+            transform: `rotate(${p.rotate}deg)`,
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+// ============================================================================
+// MAIN APPLICATION COMPONENT
+// ============================================================================
+export default function App() {
+  // Navigation State (Steps 1 to 6)
+  const [step, setStep] = useState(1);
+
+  // Audio State
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  // Page 1: Gift Box State
+  const [giftOpened, setGiftOpened] = useState(false);
+
+  // Page 2: Birthday Cake State
+  const [candlesLit, setCandlesLit] = useState(true);
+  const [showSmoke, setShowSmoke] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Page 3 & 4: Wish Persistence & States
+  const [user, setUser] = useState(null);
+  const [wishInput, setWishInput] = useState('');
+  const [savedWish, setSavedWish] = useState(null);
+  const [isLoadingWish, setIsLoadingWish] = useState(true);
+  const [isSavingWish, setIsSavingWish] = useState(false);
+  const [wishStatus, setWishStatus] = useState({ type: '', message: '' });
+  const [selectedFlower, setSelectedFlower] = useState(null);
+
+  // Page 5: Envelope State
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+
+  // Creator Admin Modal State (For website owner to read P'Frame's wish securely)
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [adminPasscode, setAdminPasscode] = useState('');
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
+  const [adminError, setAdminError] = useState('');
+
+  // Fixed singleton document path so P'Frame's single wish is shared & restored across ALL devices
+  const WISH_DOC_ID = 'pframe_birthday_2412_wish';
+
+  // 1. Authenticate with Cloud Backend first
+  useEffect(() => {
+    if (!auth) {
+      setIsLoadingWish(false);
+      return;
     }
-
-    function updateMusicUI() {
-      const btn = document.getElementById('music-toggle-btn');
-      const iconOff = document.getElementById('music-icon-off');
-      const iconOn = document.getElementById('music-icon-on');
-      const label = document.getElementById('music-label');
-
-      if (state.isMusicPlaying) {
-        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-[#9333EA] text-white border-[#7E22CE] shadow-purple-200';
-        iconOff.classList.add('hidden');
-        iconOn.classList.remove('hidden');
-        label.textContent = 'Music ON';
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-white/90 text-[#5C3A21] border-[#DDD6FE] hover:bg-[#F3E8FF]';
-        iconOff.classList.remove('hidden');
-        iconOn.classList.add('hidden');
-        label.textContent = 'Music OFF';
-      }
-    }
-
-    function goToStep(stepNum) {
-      state.step = stepNum;
-      render();
-    }
-
-    function prevStep() {
-      if (state.step > 1) {
-        state.step--;
-        render();
-      }
-    }
-
-    function nextStep() {
-      if (state.step < 6) {
-        state.step++;
-        render();
-      }
-    }
-
-    function handleOpenGift() {
-      if (!state.giftOpened) {
-        state.giftOpened = true;
-        triggerConfetti(3500);
-        if (!state.isMusicPlaying) {
-          musicPlayer.start();
-          state.isMusicPlaying = true;
-          updateMusicUI();
-        }
-        render();
-      } else {
-        goToStep(2);
-      }
-    }
-
-    function handleBlowCandles() {
-      if (state.candlesLit) {
-        state.candlesLit = false;
-        state.showSmoke = true;
-        triggerConfetti(4000);
-        render();
-      }
-    }
-
-    function handleRelightCandles() {
-      state.candlesLit = true;
-      state.showSmoke = false;
-      render();
-    }
-
-    function updateCharCount(el) {
-      const counter = document.getElementById('wish-char-count');
-      if (counter) {
-        counter.textContent = `${el.value.length}/300`;
-      }
-    }
-
-    function handleSaveWish(e) {
-      e.preventDefault();
-      if (state.savedWish) {
-        state.wishStatus = {
-          type: 'error',
-          message: 'พี่เฟรมได้บันทึกคำอธิษฐานของปีนี้เรียบร้อยแล้ว (บันทึกได้ 1 ครั้ง)',
-        };
-        render();
-        return;
-      }
-
-      const textarea = document.getElementById('wish-textarea');
-      const trimmed = textarea ? textarea.value.trim() : '';
-
-      if (!trimmed) {
-        state.wishStatus = {
-          type: 'error',
-          message: 'กรุณาพิมพ์คำอธิษฐานของพี่เฟรมก่อนกดบันทึกนะคะ',
-        };
-        render();
-        return;
-      }
-
-      const now = new Date();
-      const formattedDate = now.toLocaleDateString('th-TH', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-      const formattedTime = now.toLocaleTimeString('th-TH', {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-
-      const wishPayload = {
-        text: trimmed,
-        createdAtISO: now.toISOString(),
-        formattedDate,
-        formattedTime,
-        birthdayTag: '24/12',
-      };
-
+    const initAuth = async () => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishPayload));
-        state.savedWish = wishPayload;
-        state.wishStatus = {
-          type: 'success',
-          message: 'บันทึกคำอธิษฐานลงในช่อดอกไม้เรียบร้อยแล้ว!',
-        };
-        triggerConfetti(3500);
-        render();
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
       } catch (err) {
-        console.error('Save wish error:', err);
-        state.wishStatus = {
-          type: 'error',
-          message: 'เกิดข้อผิดพลาดในการบันทึกคำอธิษฐาน กรุณาลองใหม่อีกครั้ง',
-        };
-        render();
+        console.error('Auth error:', err);
+        setIsLoadingWish(false);
       }
-    }
-
-    function selectFlower(idx) {
-      state.selectedFlower = idx;
-      render();
-    }
-
-    function openEnvelope() {
-      state.envelopeOpen = true;
-      render();
-    }
-
-    function closeEnvelope() {
-      state.envelopeOpen = false;
-      render();
-    }
-
-    function finishToFinalPage() {
-      triggerConfetti(4000);
-      goToStep(6);
-    }
-
-    function handleReplay() {
-      state.giftOpened = false;
-      state.candlesLit = true;
-      state.showSmoke = false;
-      state.envelopeOpen = false;
-      state.selectedFlower = null;
-      state.step = 1;
-      render();
-    }
-
-    // ------------------------------------------------------------------------
-    // 6. CREATOR ADMIN MODAL LOGIC (Passcode: 2222 - No hint on wrong entry)
-    // ------------------------------------------------------------------------
-    function openAdminModal() {
-      state.adminError = '';
-      document.getElementById('admin-modal').classList.remove('hidden');
-      document.getElementById('admin-modal').classList.add('flex');
-      renderAdminModal();
-    }
-
-    function closeAdminModal() {
-      state.adminError = '';
-      document.getElementById('admin-modal').classList.add('hidden');
-      document.getElementById('admin-modal').classList.remove('flex');
-    }
-
-    function handleAdminUnlock(e) {
-      e.preventDefault();
-      const input = document.getElementById('admin-passcode-input');
-      const val = input ? input.value.trim() : '';
-      if (val === '2222') {
-        state.isAdminUnlocked = true;
-        state.adminError = '';
-      } else {
-        state.adminError = 'รหัสผ่านไม่ถูกต้อง';
-      }
-      renderAdminModal();
-    }
-
-    function handleAdminLogout() {
-      state.isAdminUnlocked = false;
-      state.adminError = '';
-      closeAdminModal();
-    }
-
-    function renderAdminModal() {
-      const body = document.getElementById('admin-modal-body');
-      const lockIcon = document.getElementById('admin-lock-icon');
-
-      if (state.isAdminUnlocked) {
-        lockIcon.innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
-        const wishHtml = state.savedWish
-          ? `<p class="font-thai text-base font-bold text-[#4A2C18] my-2 break-words">“${escapeHtml(state.savedWish.text)}”</p>
-             <p class="text-xs text-[#7C4A2D]">บันทึกเมื่อ: ${escapeHtml(state.savedWish.formattedDate)} เวลา ${escapeHtml(state.savedWish.formattedTime)} น.</p>`
-          : `<p class="font-thai text-sm text-[#7C4A2D] my-2">พี่เฟรมยังไม่ได้เขียนคำอธิษฐานในระบบค่ะ</p>`;
-
-        body.innerHTML = `
-          <div class="space-y-4">
-            <div class="bg-[#FAF5FF] p-4 rounded-2xl border border-[#DDD6FE]">
-              <p class="text-xs font-bold text-[#9333EA] mb-1">สถานะคำอธิษฐานของพี่เฟรม:</p>
-              ${wishHtml}
-            </div>
-            <button onclick="handleAdminLogout()" class="w-full py-2.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-xs hover:bg-[#E9D5FF]">
-              ล็อกเอาต์และปิดหน้าต่าง
-            </button>
-          </div>`;
-      } else {
-        lockIcon.innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
-        body.innerHTML = `
-          <form onsubmit="handleAdminUnlock(event)" class="space-y-3">
-            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D]">
-              สำหรับผู้สร้างเว็บไซต์เข้าสู่ระบบเพื่ออ่านคำอธิษฐานที่พี่เฟรมบันทึกไว้
-            </p>
-            <input
-              id="admin-passcode-input"
-              type="password"
-              placeholder="กรอกรหัสผ่านผู้สร้าง"
-              class="font-thai w-full px-4 py-3 rounded-xl border-2 border-[#DDD6FE] focus:border-[#9333EA] outline-none text-sm"
-            />
-            ${state.adminError ? `<p class="font-thai text-xs text-red-600 font-semibold">${state.adminError}</p>` : ''}
-            <button type="submit" class="w-full py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm hover:bg-[#7E22CE] transition-all">
-              เข้าสู่ระบบผู้สร้าง
-            </button>
-          </form>`;
-      }
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // ------------------------------------------------------------------------
-    // 7. MAIN PAGE RENDERER
-    // ------------------------------------------------------------------------
-    function render() {
-      // Update top step indicator pills
-      const dotsEl = document.getElementById('step-dots');
-      dotsEl.innerHTML = [1, 2, 3, 4, 5, 6].map(num => `
-        <button
-          onclick="goToStep(${num})"
-          title="${stepTitles[num - 1]}"
-          class="h-2.5 rounded-full transition-all duration-300 ${
-            state.step === num ? 'w-7 bg-[#9333EA]' : state.step > num ? 'w-2.5 bg-[#C084FC]' : 'w-2.5 bg-[#E9D5FF]'
-          }"
-          aria-label="Go to step ${num}"
-        ></button>
-      `).join('');
-
-      // Update footer nav buttons
-      document.getElementById('prev-btn').disabled = state.step === 1;
-      document.getElementById('next-btn').disabled = state.step === 6;
-      document.getElementById('step-footer-label').textContent = `${stepTitles[state.step - 1]} (${state.step}/6)`;
-
-      const content = document.getElementById('step-content');
-
-      // STEP 1: WELCOME & GIFT BOX
-      if (state.step === 1) {
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center animate-fadeIn">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#5C3A21] tracking-tight mb-1 flex items-center justify-center gap-1.5">
-              <span>Hello, <span class="text-[#9333EA]">P'Frame!</span></span>
-              ${svgSparkle('w-7 h-7')}
-            </h1>
-            <p class="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md mb-2">
-              สุขสันต์วันเกิดล่วงหน้านะ
-            </p>
-            ${getGiftBoxHTML(state.giftOpened)}
-            <div class="mt-4 flex flex-col items-center gap-3">
-              ${!state.giftOpened ? `
-                <button onclick="handleOpenGift()" class="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#A855F7] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(147,51,234,0.35)] hover:shadow-[0_14px_30px_rgba(147,51,234,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all">
-                  <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect width="20" height="5" x="2" y="7"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-                  <span>OPEN YOUR GIFT</span>
-                </button>` : `
-                <div class="flex flex-col items-center gap-3 animate-fadeIn">
-                  <p class="font-thai text-base font-bold text-[#7E22CE] bg-[#F3E8FF] px-5 py-2 rounded-2xl border border-[#DDD6FE]">
-                    กล่องของขวัญเปิดแล้ว ไปเป่าเค้กวันเกิดกันเลย!
-                  </p>
-                  <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#7C4A2D] text-[#FFFDF9] font-bold text-base shadow-lg hover:bg-[#5C3A21] transition-all">
-                    <span>ไปหน้าเค้กวันเกิด</span>
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
-                </div>`}
-            </div>
-          </div>`;
-      }
-
-      // STEP 2: BIRTHDAY CAKE
-      else if (state.step === 2) {
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center animate-fadeIn">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
-              <span>Happy Birthday Cake</span>
-              ${svgCake('w-7 h-7')}
-            </h2>
-            <p class="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md flex items-center justify-center gap-1">
-              ${state.candlesLit
-                ? `<span>อธิษฐานในใจแล้วกดปุ่มด้านล่างเพื่อเป่าเทียนบนเค้กช็อกโกแลตได้เลย!</span>`
-                : `<span class="font-sans font-bold text-[#7E22CE]">Wow! You blew out the candles! May all your wishes come true, P'Frame!</span>${svgSparkle('w-4 h-4 shrink-0')}`
-              }
-            </p>
-            ${getCakeHTML(state.candlesLit, state.showSmoke)}
-            <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
-              ${state.candlesLit ? `
-                <button onclick="handleBlowCandles()" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#7C4A2D] to-[#9333EA] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(124,74,45,0.3)] hover:scale-105 active:scale-95 transition-all">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
-                  <span>BLOW THE CANDLES</span>
-                </button>` : `
-                <button onclick="handleRelightCandles()" class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                  <span>จุดเทียนอีกครั้ง</span>
-                </button>
-                <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all">
-                  <span>เขียนคำอธิษฐาน</span>
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>`}
-            </div>
-          </div>`;
-      }
-
-      // STEP 3: MAKE A WISH
-      else if (state.step === 3) {
-        const bodyHtml = state.savedWish ? `
-          <div class="w-full max-w-md my-4 bg-gradient-to-br from-[#F3E8FF] to-[#FFFDF9] p-6 rounded-3xl border-2 border-[#C084FC] shadow-inner">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#9333EA] text-white text-xs font-bold mb-3">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>บันทึกคำอธิษฐานเรียบร้อยแล้ว (1/1)</span>
-            </div>
-            <p class="font-thai text-base sm:text-lg font-bold text-[#4A2C18] bg-white/90 p-4 rounded-2xl border border-[#E9D5FF] mb-3 break-words">
-              “${escapeHtml(state.savedWish.text)}”
-            </p>
-            <div class="flex items-center justify-center gap-4 text-xs text-[#7C4A2D] font-medium">
-              <span class="inline-flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                ${escapeHtml(state.savedWish.formattedDate)}
-              </span>
-              <span class="inline-flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                ${escapeHtml(state.savedWish.formattedTime)}
-              </span>
-            </div>
-            <button onclick="goToStep(4)" class="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all">
-              ${svgFlower('w-5 h-5')}
-              <span>ไปดูช่อดอกไม้คำอธิษฐาน</span>
-            </button>
-          </div>` : `
-          <form onsubmit="handleSaveWish(event)" class="w-full max-w-md my-3 flex flex-col gap-3">
-            <div class="relative">
-              <textarea
-                id="wish-textarea"
-                rows="4"
-                maxlength="300"
-                oninput="updateCharCount(this)"
-                placeholder="พิมพ์คำอธิษฐานของพี่เฟรมที่นี่... (บันทึกได้ 1 ครั้งและจะถูกเก็บไว้ในช่อดอกไม้ตลอดไป)"
-                class="font-thai w-full p-4 rounded-2xl bg-white border-2 border-[#DDD6FE] focus:border-[#9333EA] focus:ring-4 focus:ring-[#F3E8FF] outline-none text-[#4A2C18] placeholder-[#A78BFA] text-sm sm:text-base resize-none shadow-sm transition-all"
-              ></textarea>
-              <span id="wish-char-count" class="absolute bottom-3 right-3 text-xs text-[#9333EA] font-semibold">0/300</span>
-            </div>
-            ${state.wishStatus.message ? `
-              <div class="font-thai flex items-center gap-2 text-xs sm:text-sm px-4 py-2.5 rounded-xl border ${
-                state.wishStatus.type === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-purple-50 text-purple-800 border-purple-200'
-              }">
-                <span>${escapeHtml(state.wishStatus.message)}</span>
-              </div>` : ''}
-            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:opacity-95 transition-all">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              <span>บันทึกคำอธิษฐาน (1 ครั้ง)</span>
-            </button>
-          </form>`;
-
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center animate-fadeIn">
-            <div class="flex items-center justify-center gap-3 mb-2">
-              ${getChibiMascotSVG('wish', 'w-20 h-20 sm:w-24 sm:h-24')}
-              <div class="text-left">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] flex items-center gap-1.5">
-                  <span>Make a Wish</span>
-                  ${svgStar('w-6 h-6')}
-                </h2>
-                <p class="font-thai text-xs sm:text-sm text-[#7C4A2D]">
-                  เขียนคำอธิษฐานวันเกิดของพี่เฟรม (บันทึกได้เพียง 1 ครั้ง)
-                </p>
-              </div>
-            </div>
-            ${bodyHtml}
-          </div>`;
-      }
-
-      // STEP 4: WISH BOUQUET
-      else if (state.step === 4) {
-        const revealedHtml = state.selectedFlower !== null ? `
-          <div class="w-full max-w-md mt-4 bg-white/95 p-5 rounded-3xl border-2 border-[#C084FC] shadow-md animate-fadeIn">
-            ${state.savedWish ? `
-              <div class="flex items-center justify-between text-xs font-bold text-[#7E22CE] mb-2">
-                <span class="inline-flex items-center gap-1">
-                  ${svgFlower('w-3.5 h-3.5')}
-                  <span>คำอธิษฐานของพี่เฟรม</span>
-                </span>
-                <span>24/12</span>
-              </div>
-              <p class="font-thai text-base sm:text-lg font-bold text-[#4A2C18] mb-3 break-words">
-                “${escapeHtml(state.savedWish.text)}”
-              </p>
-              <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-[#7C4A2D] bg-[#FAF5FF] py-1.5 px-3 rounded-full border border-[#E9D5FF]">
-                <span>${escapeHtml(state.savedWish.formattedDate)}</span>
-                <span>เวลา ${escapeHtml(state.savedWish.formattedTime)} น.</span>
-              </div>` : `
-              <div class="font-thai text-sm text-[#7C4A2D] flex items-center justify-center gap-1">
-                <span>ยังไม่มีคำอธิษฐานที่บันทึกไว้ พี่เฟรมสามารถย้อนกลับไปหน้าก่อนหน้าเพื่อเขียนคำอธิษฐานได้นะคะ</span>
-                ${svgHeart('w-4 h-4 shrink-0')}
-              </div>`}
-          </div>` : '';
-
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center animate-fadeIn">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
-              <span>Wish Bouquet</span>
-              ${svgFlower('w-6 h-6')}
-            </h2>
-            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md">
-              ช่อดอกไม้ลาเวนเดอร์ที่เก็บรักษาคำอธิษฐานของพี่เฟรมเอาไว้
-            </p>
-            ${getBouquetHTML(state.selectedFlower, Boolean(state.savedWish))}
-            ${revealedHtml}
-            <div class="mt-5">
-              <button onclick="goToStep(5)" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all">
-                <span>เปิดอ่านจดหมายอวยพร</span>
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
-            </div>
-          </div>`;
-      }
-
-      // STEP 5: BIRTHDAY MESSAGE ENVELOPE
-      else if (state.step === 5) {
-        const envelopeSection = !state.envelopeOpen ? `
-          <div class="flex flex-col items-center">
-            ${getEnvelopeHTML()}
-            <button onclick="openEnvelope()" class="mt-3 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>
-              <span>เปิดซองจดหมาย</span>
-            </button>
-          </div>` : `
-          <div class="w-full max-w-lg my-2 bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-2 border-[#D8B4FE] shadow-inner text-left relative animate-fadeIn">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#F3E8FF]">
-              <span class="font-thai text-sm font-bold text-[#9333EA] flex items-center gap-1.5">
-                ถึง พี่เฟรม (24/12)
-              </span>
-              <button onclick="closeEnvelope()" class="text-xs text-[#7C4A2D] underline hover:text-[#9333EA]">
-                พับเก็บใส่ซอง
-              </button>
-            </div>
-            <div class="font-thai text-[#4A2C18] text-sm sm:text-base leading-relaxed space-y-3.5 font-medium">
-              <p class="text-base sm:text-lg font-bold text-[#7E22CE] flex items-center flex-wrap gap-1">
-                <span>“แฮปปี้เบิร์ดเดย์นะพี่เฟรม!</span>
-                ${svgCake('w-5 h-5')}
-                ${svgHeart('w-4 h-4')}
-              </p>
-              <p>
-                ขอให้มีความสุขมาก ๆ ยิ้มเยอะ ๆ นะ พี่ยิ้มสวย ขอให้ได้เข้ามหาวิทยาลัยที่ชอบ ได้ทำงานในที่ดี ๆ เจอคนดี ๆ และมีแต่สิ่งดี ๆ อยู่รอบตัวพี่
-              </p>
-              <p>
-                ขอให้ได้เป่าเค้กเป็นสิบ ๆ ก้อนเลยนะ ขอให้หายดีกับเรื่องที่ไม่เคยเล่าให้ใครฟัง ขอให้ไม่ต้องรอคิวร้านข้าวร้านโปรดนาน ๆ ได้กินแต่อาหารอร่อย ๆ และโชคดีในทุก ๆ วัน
-              </p>
-              <p class="font-semibold text-[#5C3A21] flex items-center flex-wrap gap-1">
-                <span>เราขอให้พี่สมหวังในทุก ๆ เรื่องเลยนะ ขอให้ทุกอย่างที่ตั้งใจไว้เป็นจริง และขอให้มีความสุขในทุกวันเลย</span>
-                ${svgHeart('w-4 h-4')}
-                <span>”</span>
-              </p>
-            </div>
-            <div class="mt-6 flex justify-end">
-              <button onclick="finishToFinalPage()" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm sm:text-base shadow-md hover:bg-[#7E22CE] transition-all">
-                <span>หน้าสุดท้าย</span>
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
-            </div>
-          </div>`;
-
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center animate-fadeIn">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
-              <span>Birthday Message</span>
-              ${svgEnvelope('w-6 h-6')}
-            </h2>
-            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] mb-2 flex items-center justify-center gap-1">
-              ${state.envelopeOpen
-                ? `<span>ข้อความอวยพรจากแป้งถึงพี่เฟรม</span>${svgHeart('w-4 h-4')}`
-                : `<span>แตะที่ซองจดหมายสีลาเวนเดอร์ด้านล่างเพื่อเปิดอ่านคำอวยพรนะคะ</span>`}
-            </p>
-            ${envelopeSection}
-          </div>`;
-      }
-
-      // STEP 6: FINAL PAGE
-      else if (state.step === 6) {
-        content.innerHTML = `
-          <div class="flex flex-col items-center text-center py-4 animate-fadeIn">
-            <div class="mb-2 animate-float-slow">
-              ${getChibiMascotSVG('happy', 'w-32 h-32 sm:w-36 sm:h-36')}
-            </div>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#7E22CE] via-[#9333EA] to-[#7C4A2D] tracking-tight mb-2">
-              THANK YOU FOR VISITING!
-            </h2>
-            <p class="font-thai text-base sm:text-lg font-bold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
-              <span>สุขสันต์วันเกิดอีกครั้งนะพี่เฟรม (24/12)</span>
-              ${svgCake('w-5 h-5')}
-              ${svgHeart('w-4 h-4')}
-            </p>
-            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md mb-6">
-              ขอให้ปีนี้เป็นปีที่ใจดีกับพี่เฟรมในทุก ๆ วันเลยนะคะ สามารถกลับมาเปิดดูช่อดอกไม้คำอธิษฐานได้เสมอเลย!
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <button onclick="handleReplay()" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:scale-105 active:scale-95 transition-all">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                <span>REPLAY</span>
-              </button>
-              <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all">
-                ${svgFlower('w-4 h-4')}
-                <span>ดูช่อดอกไม้คำอธิษฐาน</span>
-              </button>
-            </div>
-          </div>`;
-      }
-    }
-
-    // Initialize on window load
-    window.onload = function () {
-      loadSavedWish();
-      render();
     };
-  </script>
-</body>
-</html>
+    initAuth();
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // 2. Fetch and subscribe to P'Frame's single saved wish (Shared across all devices)
+  useEffect(() => {
+    if (!db || !user) return;
+    setIsLoadingWish(true);
+
+    const wishRef = doc(db, 'artifacts', SHARED_APP_ID, 'public', 'data', 'birthday_wishes', WISH_DOC_ID);
+    const unsubscribe = onSnapshot(
+      wishRef,
+      (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setSavedWish(data);
+        } else {
+          setSavedWish(null);
+        }
+        setIsLoadingWish(false);
+      },
+      (error) => {
+        console.error('Error loading wish:', error);
+        setWishStatus({
+          type: 'error',
+          message: 'ไม่สามารถโหลดข้อมูลคำอธิษฐานได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง',
+        });
+        setIsLoadingWish(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => musicPlayer.stop();
+  }, []);
+
+  // Toggle Music Box
+  const handleToggleMusic = () => {
+    const playing = musicPlayer.toggle();
+    setIsMusicPlaying(playing);
+  };
+
+  // Page 1: Open Gift Handler
+  const handleOpenGift = () => {
+    if (!giftOpened) {
+      setGiftOpened(true);
+      setShowConfetti(true);
+      if (!isMusicPlaying) {
+        musicPlayer.start();
+        setIsMusicPlaying(true);
+      }
+      setTimeout(() => setShowConfetti(false), 3500);
+    } else {
+      setStep(2);
+    }
+  };
+
+  // Page 2: Blow Candles Handler
+  const handleBlowCandles = () => {
+    if (candlesLit) {
+      setCandlesLit(false);
+      setShowSmoke(true);
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 4000);
+    }
+  };
+
+  // Page 3: Save Wish (Strictly 1 time only)
+  const handleSaveWish = async (e) => {
+    e.preventDefault();
+    if (savedWish) {
+      setWishStatus({
+        type: 'error',
+        message: 'พี่เฟรมได้บันทึกคำอธิษฐานของปีนี้เรียบร้อยแล้ว (บันทึกได้ 1 ครั้ง)',
+      });
+      return;
+    }
+
+    const trimmed = wishInput.trim();
+    if (!trimmed) {
+      setWishStatus({
+        type: 'error',
+        message: 'กรุณาพิมพ์คำอธิษฐานของพี่เฟรมก่อนกดบันทึกนะคะ',
+      });
+      return;
+    }
+
+    setIsSavingWish(true);
+    setWishStatus({ type: '', message: '' });
+
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('th-TH', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const formattedTime = now.toLocaleTimeString('th-TH', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const wishPayload = {
+      text: trimmed,
+      createdAtISO: now.toISOString(),
+      formattedDate,
+      formattedTime,
+      birthdayTag: '24/12',
+      authorId: user ? user.uid : 'pframe-guest',
+    };
+
+    try {
+      if (db && user) {
+        const wishRef = doc(db, 'artifacts', SHARED_APP_ID, 'public', 'data', 'birthday_wishes', WISH_DOC_ID);
+        await setDoc(wishRef, wishPayload);
+      } else {
+        // Fallback in-memory if offline
+        setSavedWish(wishPayload);
+      }
+      setWishInput('');
+      setShowConfetti(true);
+      setWishStatus({
+        type: 'success',
+        message: 'บันทึกคำอธิษฐานลงในช่อดอกไม้เรียบร้อยแล้ว!',
+      });
+      setTimeout(() => setShowConfetti(false), 3500);
+    } catch (err) {
+      console.error('Save wish error:', err);
+      setWishStatus({
+        type: 'error',
+        message: 'เกิดข้อผิดพลาดในการบันทึกคำอธิษฐาน กรุณาลองใหม่อีกครั้ง',
+      });
+    } finally {
+      setIsSavingWish(false);
+    }
+  };
+
+  // Page 6: Replay Entire Surprise Experience
+  const handleReplay = () => {
+    setGiftOpened(false);
+    setCandlesLit(true);
+    setShowSmoke(false);
+    setEnvelopeOpen(false);
+    setSelectedFlower(null);
+    setStep(1);
+  };
+
+  // Creator Login Verification (Passcode: 2222 - No hint on wrong entry)
+  const handleAdminUnlock = (e) => {
+    e.preventDefault();
+    if (adminPasscode.trim() === '2222') {
+      setIsAdminUnlocked(true);
+      setAdminError('');
+    } else {
+      setAdminError('รหัสผ่านไม่ถูกต้อง');
+    }
+  };
+
+  const stepTitles = [
+    '1. Welcome Gift',
+    '2. Birthday Cake',
+    '3. Make a Wish',
+    '4. Wish Bouquet',
+    '5. Birthday Letter',
+    '6. Thank You',
+  ];
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-br from-[#FAF5FF] via-[#FFFDF9] to-[#F3E8FF] text-[#4A2C18] font-sans relative overflow-x-hidden flex flex-col justify-between selection:bg-[#D8B4FE] selection:text-[#4A2C18]">
+      {/* Custom Keyframe Animations */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+        
+        body {
+          font-family: 'Quicksand', 'Mali', sans-serif;
+        }
+        .font-thai {
+          font-family: 'Mali', 'Quicksand', sans-serif;
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-14px) rotate(4deg); }
+        }
+        @keyframes floatDelayed {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-18px) rotate(-5deg); }
+        }
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.3; transform: scale(0.85); }
+          50% { opacity: 1; transform: scale(1.25); }
+        }
+        @keyframes flicker {
+          0%, 100% { transform: scale(1) rotate(-2deg); }
+          50% { transform: scale(1.08) rotate(2deg); }
+        }
+        @keyframes smokeRise {
+          0% { opacity: 0.9; transform: translateY(0) scale(0.9); }
+          100% { opacity: 0; transform: translateY(-28px) scale(1.3); }
+        }
+        @keyframes confettiFall {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+        .animate-float-delayed { animation: floatDelayed 6.2s ease-in-out infinite; }
+        .animate-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+        .animate-twinkle-delayed { animation: twinkle 3.6s ease-in-out 1.2s infinite; }
+        .animate-flicker { animation: flicker 0.6s ease-in-out infinite; }
+        .animate-smoke { animation: smokeRise 2.5s ease-out forwards; }
+        .animate-confetti-fall { animation: confettiFall linear forwards; }
+      `}</style>
+
+      {/* Ambient Floating Fantasy Background */}
+      <FloatingDecorations />
+
+      {/* Confetti Celebration Overlay */}
+      <ConfettiBurst active={showConfetti} />
+
+      {/* ====================================================================
+          TOP HEADER BAR (Title, Progress Dots, Music Toggle, Creator Lock)
+      ==================================================================== */}
+      <header className="relative z-20 w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E9D5FF] shadow-sm">
+          <Sparkles className="w-4 h-4 text-[#9333EA]" />
+          <span className="text-xs sm:text-sm font-bold tracking-wide text-[#5C3A21]">
+            24/12 • P'Frame's Day
+          </span>
+        </div>
+
+        {/* Step Indicator Pills */}
+        <div className="hidden md:flex items-center gap-1.5 bg-white/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#E9D5FF]">
+          {[1, 2, 3, 4, 5, 6].map((num) => (
+            <button
+              key={num}
+              onClick={() => setStep(num)}
+              title={stepTitles[num - 1]}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                step === num
+                  ? 'w-7 bg-[#9333EA]'
+                  : step > num
+                  ? 'w-2.5 bg-[#C084FC]'
+                  : 'w-2.5 bg-[#E9D5FF]'
+              }`}
+              aria-label={`Go to step ${num}`}
+            />
+          ))}
+        </div>
+
+        {/* Controls: Music Toggle & Creator Admin Button */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleToggleMusic}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border ${
+              isMusicPlaying
+                ? 'bg-[#9333EA] text-white border-[#7E22CE] shadow-purple-200'
+                : 'bg-white/90 text-[#5C3A21] border-[#DDD6FE] hover:bg-[#F3E8FF]'
+            }`}
+            aria-label="Toggle Birthday Music"
+          >
+            {isMusicPlaying ? (
+              <>
+                <Volume2 className="w-4 h-4 animate-pulse" />
+                <span>Music ON</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-4 h-4 text-[#9333EA]" />
+                <span>Music OFF</span>
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={() => setShowAdminModal(true)}
+            className="p-2 rounded-full bg-white/85 text-[#7C4A2D] border border-[#DDD6FE] hover:bg-[#F3E8FF] transition-all shadow-sm"
+            title="Creator Admin View"
+            aria-label="Creator Admin View"
+          >
+            <ShieldCheck className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* ====================================================================
+          MAIN STORYBOOK CARD CONTAINER
+      ==================================================================== */}
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-4">
+        <div className="w-full max-w-2xl bg-[#FFFDF9]/90 backdrop-blur-xl rounded-[2rem] border-2 border-[#E9D5FF] shadow-[0_20px_50px_rgba(147,51,234,0.12)] p-6 sm:p-10 transition-all duration-500">
+          
+          {/* Top Ribbon Badge */}
+          <div className="flex justify-center mb-3">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F3E8FF] text-[#7E22CE] border border-[#DDD6FE]">
+              <CustomHeartIcon className="w-3.5 h-3.5" />
+              <span>A Little Birthday Surprise for P'Frame</span>
+              <CustomHeartIcon className="w-3.5 h-3.5" />
+            </span>
+          </div>
+
+          {/* ----------------------------------------------------------------
+              PAGE 1: WELCOME & INTERACTIVE GIFT BOX
+          ---------------------------------------------------------------- */}
+          {step === 1 && (
+            <div className="flex flex-col items-center text-center animate-fadeIn">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#5C3A21] tracking-tight mb-1 flex items-center justify-center gap-1.5">
+                <span>Hello, <span className="text-[#9333EA]">P'Frame!</span></span>
+                <CustomSparkleIcon className="w-7 h-7" />
+              </h1>
+              <p className="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md mb-2">
+                สุขสันต์วันเกิดล่วงหน้านะ
+              </p>
+
+              <GiftBoxIllustration isOpen={giftOpened} />
+
+              <div className="mt-4 flex flex-col items-center gap-3">
+                {!giftOpened ? (
+                  <button
+                    onClick={handleOpenGift}
+                    className="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#A855F7] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(147,51,234,0.35)] hover:shadow-[0_14px_30px_rgba(147,51,234,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
+                  >
+                    <Gift className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                    <span>OPEN YOUR GIFT</span>
+                  </button>
+                ) : (
+                  <div className="flex flex-col items-center gap-3 animate-fadeIn">
+                    <p className="font-thai text-base font-bold text-[#7E22CE] bg-[#F3E8FF] px-5 py-2 rounded-2xl border border-[#DDD6FE]">
+                      กล่องของขวัญเปิดแล้ว ไปเป่าเค้กวันเกิดกันเลย!
+                    </p>
+                    <button
+                      onClick={() => setStep(2)}
+                      className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#7C4A2D] text-[#FFFDF9] font-bold text-base shadow-lg hover:bg-[#5C3A21] transition-all"
+                    >
+                      <span>ไปหน้าเค้กวันเกิด</span>
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ----------------------------------------------------------------
+              PAGE 2: 2-TIER CHOCOLATE BIRTHDAY CAKE & BLOW CANDLES
+          ---------------------------------------------------------------- */}
+          {step === 2 && (
+            <div className="flex flex-col items-center text-center">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+                <span>Happy Birthday Cake</span>
+                <CustomCakeIcon className="w-7 h-7" />
+              </h2>
+              <p className="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md flex items-center justify-center gap-1">
+                {candlesLit ? (
+                  <span>อธิษฐานในใจแล้วกดปุ่มด้านล่างเพื่อเป่าเทียนบนเค้กช็อกโกแลตได้เลย!</span>
+                ) : (
+                  <>
+                    <span className="font-sans font-bold text-[#7E22CE]">
+                      Wow! You blew out the candles! May all your wishes come true, P'Frame!
+                    </span>
+                    <CustomSparkleIcon className="w-4 h-4 shrink-0" />
+                  </>
+                )}
+              </p>
+
+              <BirthdayCakeIllustration candlesLit={candlesLit} showSmoke={showSmoke} />
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+                {candlesLit ? (
+                  <button
+                    onClick={handleBlowCandles}
+                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#7C4A2D] to-[#9333EA] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(124,74,45,0.3)] hover:scale-105 active:scale-95 transition-all"
+                  >
+                    <Wind className="w-5 h-5" />
+                    <span>BLOW THE CANDLES</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setCandlesLit(true);
+                        setShowSmoke(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all"
+                    >
+                      <Flame className="w-4 h-4" />
+                      <span>จุดเทียนอีกครั้ง</span>
+                    </button>
+                    <button
+                      onClick={() => setStep(3)}
+                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all"
+                    >
+                      <span>เขียนคำอธิษฐาน</span>
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ----------------------------------------------------------------
+              PAGE 3: MAKE A WISH (SINGLE RECORD PERSISTENCE)
+          ---------------------------------------------------------------- */}
+          {step === 3 && (
+            <div className="flex flex-col items-center text-center">
+              <div className="flex items-center justify-center gap-3 mb-2">
+                <KawaiiChibiMascot mood="wish" className="w-20 h-20 sm:w-24 sm:h-24" />
+                <div className="text-left">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] flex items-center gap-1.5">
+                    <span>Make a Wish</span>
+                    <CustomStarIcon className="w-6 h-6" />
+                  </h2>
+                  <p className="font-thai text-xs sm:text-sm text-[#7C4A2D]">
+                    เขียนคำอธิษฐานวันเกิดของพี่เฟรม (บันทึกได้เพียง 1 ครั้ง)
+                  </p>
+                </div>
+              </div>
+
+              {/* Loading State */}
+              {isLoadingWish ? (
+                <div className="my-10 flex flex-col items-center gap-2 text-[#7E22CE]">
+                  <Loader2 className="w-8 h-8 animate-spin" />
+                  <span className="font-thai text-sm font-medium">กำลังตรวจสอบคำอธิษฐาน...</span>
+                </div>
+              ) : savedWish ? (
+                /* Already Saved View (Enforces 1-time submission limit) */
+                <div className="w-full max-w-md my-4 bg-gradient-to-br from-[#F3E8FF] to-[#FFFDF9] p-6 rounded-3xl border-2 border-[#C084FC] shadow-inner">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#9333EA] text-white text-xs font-bold mb-3">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>บันทึกคำอธิษฐานเรียบร้อยแล้ว (1/1)</span>
+                  </div>
+                  <p className="font-thai text-base sm:text-lg font-bold text-[#4A2C18] bg-white/90 p-4 rounded-2xl border border-[#E9D5FF] mb-3 break-words">
+                    “{savedWish.text}”
+                  </p>
+                  <div className="flex items-center justify-center gap-4 text-xs text-[#7C4A2D] font-medium">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#9333EA]" />
+                      {savedWish.formattedDate}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#9333EA]" />
+                      {savedWish.formattedTime}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setStep(4)}
+                    className="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all"
+                  >
+                    <Flower2 className="w-5 h-5" />
+                    <span>ไปดูช่อดอกไม้คำอธิษฐาน</span>
+                  </button>
+                </div>
+              ) : (
+                /* First-time Wish Submission Form */
+                <form onSubmit={handleSaveWish} className="w-full max-w-md my-3 flex flex-col gap-3">
+                  <div className="relative">
+                    <textarea
+                      rows={4}
+                      maxLength={300}
+                      value={wishInput}
+                      onChange={(e) => setWishInput(e.target.value)}
+                      placeholder="พิมพ์คำอธิษฐานของพี่เฟรมที่นี่... (บันทึกได้ 1 ครั้งและจะถูกเก็บไว้ในช่อดอกไม้ตลอดไป)"
+                      className="font-thai w-full p-4 rounded-2xl bg-white border-2 border-[#DDD6FE] focus:border-[#9333EA] focus:ring-4 focus:ring-[#F3E8FF] outline-none text-[#4A2C18] placeholder-[#A78BFA] text-sm sm:text-base resize-none shadow-sm transition-all"
+                      disabled={isSavingWish}
+                    />
+                    <span className="absolute bottom-3 right-3 text-xs text-[#9333EA] font-semibold">
+                      {wishInput.length}/300
+                    </span>
+                  </div>
+
+                  {wishStatus.message && (
+                    <div
+                      className={`font-thai flex items-center gap-2 text-xs sm:text-sm px-4 py-2.5 rounded-xl border ${
+                        wishStatus.type === 'error'
+                          ? 'bg-red-50 text-red-700 border-red-200'
+                          : 'bg-purple-50 text-purple-800 border-purple-200'
+                      }`}
+                    >
+                      {wishStatus.type === 'error' ? (
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{wishStatus.message}</span>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSavingWish}
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:opacity-95 disabled:opacity-60 transition-all"
+                  >
+                    {isSavingWish ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>กำลังบันทึกคำอธิษฐาน...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5" />
+                        <span>บันทึกคำอธิษฐาน (1 ครั้ง)</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* ----------------------------------------------------------------
+              PAGE 4: WISH BOUQUET (INTERACTIVE FLOWERS REVEAL SAVED WISH)
+          ---------------------------------------------------------------- */}
+          {step === 4 && (
+            <div className="flex flex-col items-center text-center">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+                <span>Wish Bouquet</span>
+                <CustomFlowerIcon className="w-6 h-6" />
+              </h2>
+              <p className="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md">
+                ช่อดอกไม้ลาเวนเดอร์ที่เก็บรักษาคำอธิษฐานของพี่เฟรมเอาไว้
+              </p>
+
+              <WishBouquetIllustration
+                hasWish={Boolean(savedWish)}
+                selectedIndex={selectedFlower}
+                onFlowerClick={(idx) => setSelectedFlower(idx)}
+              />
+
+              {/* Revealed Wish Card when a flower is clicked */}
+              {selectedFlower !== null && (
+                <div className="w-full max-w-md mt-4 bg-white/95 p-5 rounded-3xl border-2 border-[#C084FC] shadow-md animate-fadeIn">
+                  {savedWish ? (
+                    <>
+                      <div className="flex items-center justify-between text-xs font-bold text-[#7E22CE] mb-2">
+                        <span className="inline-flex items-center gap-1">
+                          <CustomFlowerIcon className="w-3.5 h-3.5" />
+                          <span>คำอธิษฐานของพี่เฟรม</span>
+                        </span>
+                        <span>24/12</span>
+                      </div>
+                      <p className="font-thai text-base sm:text-lg font-bold text-[#4A2C18] mb-3 break-words">
+                        “{savedWish.text}”
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#7C4A2D] bg-[#FAF5FF] py-1.5 px-3 rounded-full border border-[#E9D5FF]">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#9333EA]" />
+                          {savedWish.formattedDate}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#9333EA]" />
+                          เวลา {savedWish.formattedTime} น.
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="font-thai text-sm text-[#7C4A2D] flex items-center justify-center gap-1">
+                      <span>ยังไม่มีคำอธิษฐานที่บันทึกไว้ พี่เฟรมสามารถย้อนกลับไปหน้าก่อนหน้าเพื่อเขียนคำอธิษฐานได้นะคะ</span>
+                      <CustomHeartIcon className="w-4 h-4 shrink-0" />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-5">
+                <button
+                  onClick={() => setStep(5)}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all"
+                >
+                  <span>เปิดอ่านจดหมายอวยพร</span>
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ----------------------------------------------------------------
+              PAGE 5: BIRTHDAY MESSAGE ENVELOPE (EXACT THAI BLESSING TEXT)
+          ---------------------------------------------------------------- */}
+          {step === 5 && (
+            <div className="flex flex-col items-center text-center">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+                <span>Birthday Message</span>
+                <CustomEnvelopeIcon className="w-6 h-6" />
+              </h2>
+              <p className="font-thai text-xs sm:text-sm text-[#7C4A2D] mb-2 flex items-center justify-center gap-1">
+                {envelopeOpen ? (
+                  <>
+                    <span>ข้อความอวยพรจากแป้งถึงพี่เฟรม</span>
+                    <CustomHeartIcon className="w-4 h-4" />
+                  </>
+                ) : (
+                  <span>แตะที่ซองจดหมายสีลาเวนเดอร์ด้านล่างเพื่อเปิดอ่านคำอวยพรนะคะ</span>
+                )}
+              </p>
+
+              {!envelopeOpen ? (
+                <div className="flex flex-col items-center">
+                  <EnvelopeIllustration
+                    isOpen={envelopeOpen}
+                    onToggle={() => setEnvelopeOpen(true)}
+                  />
+                  <button
+                    onClick={() => setEnvelopeOpen(true)}
+                    className="mt-3 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all"
+                  >
+                    <MailOpen className="w-5 h-5" />
+                    <span>เปิดซองจดหมาย</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="w-full max-w-lg my-2 bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-2 border-[#D8B4FE] shadow-inner text-left relative animate-fadeIn">
+                  {/* Decorative Corner Ribbons & Chibi */}
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#F3E8FF]">
+                    <span className="font-thai text-sm font-bold text-[#9333EA] flex items-center gap-1.5">
+                      <Mail className="w-4 h-4" /> ถึง พี่เฟรม (24/12)
+                    </span>
+                    <button
+                      onClick={() => setEnvelopeOpen(false)}
+                      className="text-xs text-[#7C4A2D] underline hover:text-[#9333EA]"
+                    >
+                      พับเก็บใส่ซอง
+                    </button>
+                  </div>
+
+                  {/* Exact Required Thai Birthday Blessing (with custom SVG illustrations instead of emojis) */}
+                  <div className="font-thai text-[#4A2C18] text-sm sm:text-base leading-relaxed space-y-3.5 font-medium">
+                    <p className="text-base sm:text-lg font-bold text-[#7E22CE] flex items-center flex-wrap gap-1">
+                      <span>“แฮปปี้เบิร์ดเดย์นะพี่เฟรม!</span>
+                      <CustomCakeIcon className="w-5 h-5" />
+                      <CustomHeartIcon className="w-4 h-4" />
+                    </p>
+                    <p>
+                      ขอให้มีความสุขมาก ๆ ยิ้มเยอะ ๆ นะ พี่ยิ้มสวย ขอให้ได้เข้ามหาวิทยาลัยที่ชอบ ได้ทำงานในที่ดี ๆ เจอคนดี ๆ และมีแต่สิ่งดี ๆ อยู่รอบตัวพี่
+                    </p>
+                    <p>
+                      ขอให้ได้เป่าเค้กเป็นสิบ ๆ ก้อนเลยนะ ขอให้หายดีกับเรื่องที่ไม่เคยเล่าให้ใครฟัง ขอให้ไม่ต้องรอคิวร้านข้าวร้านโปรดนาน ๆ ได้กินแต่อาหารอร่อย ๆ และโชคดีในทุก ๆ วัน
+                    </p>
+                    <p className="font-semibold text-[#5C3A21] flex items-center flex-wrap gap-1">
+                      <span>เราขอให้พี่สมหวังในทุก ๆ เรื่องเลยนะ ขอให้ทุกอย่างที่ตั้งใจไว้เป็นจริง และขอให้มีความสุขในทุกวันเลย</span>
+                      <CustomHeartIcon className="w-4 h-4" />
+                      <span>”</span>
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex justify-end">
+                    <button
+                      onClick={() => {
+                        setShowConfetti(true);
+                        setTimeout(() => setShowConfetti(false), 4000);
+                        setStep(6);
+                      }}
+                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm sm:text-base shadow-md hover:bg-[#7E22CE] transition-all"
+                    >
+                      <span>หน้าสุดท้าย</span>
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ----------------------------------------------------------------
+              PAGE 6: FINAL PAGE ("THANK YOU FOR VISITING!" + REPLAY)
+          ---------------------------------------------------------------- */}
+          {step === 6 && (
+            <div className="flex flex-col items-center text-center py-4">
+              <KawaiiChibiMascot mood="happy" className="w-32 h-32 sm:w-36 sm:h-36 mb-2 animate-float-slow" />
+
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#7E22CE] via-[#9333EA] to-[#7C4A2D] tracking-tight mb-2">
+                THANK YOU FOR VISITING!
+              </h2>
+
+              <p className="font-thai text-base sm:text-lg font-bold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+                <span>สุขสันต์วันเกิดอีกครั้งนะพี่เฟรม (24/12)</span>
+                <CustomCakeIcon className="w-5 h-5" />
+                <CustomHeartIcon className="w-4 h-4" />
+              </p>
+              <p className="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md mb-6">
+                ขอให้ปีนี้เป็นปีที่ใจดีกับพี่เฟรมในทุก ๆ วันเลยนะคะ สามารถกลับมาเปิดดูช่อดอกไม้คำอธิษฐานได้เสมอเลย!
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={handleReplay}
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:scale-105 active:scale-95 transition-all"
+                >
+                  <RotateCcw className="w-5 h-5" />
+                  <span>REPLAY</span>
+                </button>
+
+                <button
+                  onClick={() => setStep(4)}
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all"
+                >
+                  <Flower2 className="w-4 h-4" />
+                  <span>ดูช่อดอกไม้คำอธิษฐาน</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ================================================================
+              BOTTOM NAVIGATION BAR (BACK & NEXT BUTTONS)
+          ================================================================ */}
+          <div className="mt-8 pt-4 border-t border-[#F3E8FF] flex items-center justify-between">
+            <button
+              onClick={() => setStep((prev) => Math.max(1, prev - 1))}
+              disabled={step === 1}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>ย้อนกลับ</span>
+            </button>
+
+            <span className="text-xs font-bold text-[#9333EA]">
+              {stepTitles[step - 1]} ({step}/6)
+            </span>
+
+            <button
+              onClick={() => setStep((prev) => Math.min(6, prev + 1))}
+              disabled={step === 6}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
+            >
+              <span>ถัดไป</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </main>
+
+      {/* ====================================================================
+          FOOTER
+      ==================================================================== */}
+      <footer className="relative z-10 text-center pb-4 px-4 text-xs text-[#7C4A2D]/80 font-medium flex items-center justify-center gap-1">
+        <span>Made with</span>
+        <CustomHeartIcon className="w-3.5 h-3.5" />
+        <span>Lavender & Chocolate Magic for P'Frame's Birthday (24/12)</span>
+      </footer>
+
+      {/* ====================================================================
+          CREATOR ADMIN MODAL (Securely read P'Frame's saved wish)
+      ==================================================================== */}
+      {showAdminModal && (
+        <div className="fixed inset-0 z-50 bg-[#4A2C18]/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#FFFDF9] rounded-3xl border-2 border-[#C084FC] p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-[#5C3A21] font-bold">
+                {isAdminUnlocked ? (
+                  <Unlock className="w-5 h-5 text-[#9333EA]" />
+                ) : (
+                  <Lock className="w-5 h-5 text-[#9333EA]" />
+                )}
+                <span>Creator Admin • อ่านคำอธิษฐาน</span>
+              </div>
+              <button
+                onClick={() => {
+                  setShowAdminModal(false);
+                  setAdminError('');
+                }}
+                className="text-sm font-bold text-[#7C4A2D] hover:text-[#9333EA] px-2 py-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            {!isAdminUnlocked ? (
+              <form onSubmit={handleAdminUnlock} className="space-y-3">
+                <p className="font-thai text-xs sm:text-sm text-[#7C4A2D]">
+                  สำหรับผู้สร้างเว็บไซต์เข้าสู่ระบบเพื่ออ่านคำอธิษฐานที่พี่เฟรมบันทึกไว้
+                </p>
+                <input
+                  type="password"
+                  value={adminPasscode}
+                  onChange={(e) => setAdminPasscode(e.target.value)}
+                  placeholder="กรอกรหัสผ่านผู้สร้าง"
+                  className="font-thai w-full px-4 py-3 rounded-xl border-2 border-[#DDD6FE] focus:border-[#9333EA] outline-none text-sm"
+                />
+                {adminError && (
+                  <p className="font-thai text-xs text-red-600 font-semibold">{adminError}</p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm hover:bg-[#7E22CE] transition-all"
+                >
+                  เข้าสู่ระบบผู้สร้าง
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-[#FAF5FF] p-4 rounded-2xl border border-[#DDD6FE]">
+                  <p className="text-xs font-bold text-[#9333EA] mb-1">
+                    สถานะคำอธิษฐานของพี่เฟรม:
+                  </p>
+                  {savedWish ? (
+                    <>
+                      <p className="font-thai text-base font-bold text-[#4A2C18] my-2 break-words">
+                        “{savedWish.text}”
+                      </p>
+                      <p className="text-xs text-[#7C4A2D]">
+                        บันทึกเมื่อ: {savedWish.formattedDate} เวลา {savedWish.formattedTime} น.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="font-thai text-sm text-[#7C4A2D] my-2">
+                      พี่เฟรมยังไม่ได้เขียนคำอธิษฐานในระบบค่ะ
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => {
+                    setIsAdminUnlocked(false);
+                    setAdminPasscode('');
+                    setShowAdminModal(false);
+                  }}
+                  className="w-full py-2.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-xs hover:bg-[#E9D5FF]"
+                >
+                  ล็อกเอาต์และปิดหน้าต่าง
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+                      
