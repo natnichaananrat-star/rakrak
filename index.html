@@ -1,164 +1,1267 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>One More Chance 💌</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Cherry+Bomb+One&family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
-<style>
-:root{--bg1:#fff4f6;--bg2:#eaf4ff;--ink:#7a4a5c;--soft:#b98a9b;--pink:#ffb3c6;--pink2:#ff8fab;--blue:#bfe0ff;--cream:#fff8ec;--card:#fffdf8;--sh:rgba(255,143,171,.25)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2b1f27;--bg2:#1f2733;--ink:#ffd9e3;--soft:#d9a9b9;--card:#3a2a33;--cream:#4a3640;--sh:rgba(0,0,0,.35)}}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:'Fredoka','Trebuchet MS',sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--cream) 50%,var(--bg2));overflow-x:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 40px}
-h1,h2{font-family:'Pacifico','Brush Script MT',cursive;font-weight:400}
-#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.f{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:0}
-@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-110vh) translateX(30px);opacity:0}}
-.sp{position:absolute;animation:tw 3s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
-.admin-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:5;font:500 .8rem 'Fredoka',sans-serif;border:0;border-radius:999px;padding:7px 14px;background:var(--card);color:var(--soft);box-shadow:0 3px 10px var(--sh);cursor:pointer}
-main{position:relative;z-index:1;width:100%;max-width:520px;text-align:center}
-.brand{font-size:1.1rem;color:var(--soft);margin:0 0 6px}
-.env{width:150px;height:130px;margin:0 auto 6px;animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
-.flap{transform-origin:75px 48px;animation:flap 3.2s ease-in-out infinite}
-@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.82)}}
-.beat{transform-origin:center;animation:beat 1.6s ease-in-out infinite}
-@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
-.q{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.25;margin:10px 0 26px;color:var(--pink2);text-shadow:0 2px 0 #fff}
-.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-button{font-family:'Fredoka',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.b{border:0;border-radius:999px;padding:14px 28px;font-size:1.1rem;font-weight:500;box-shadow:0 6px 16px var(--sh)}
-.b:hover{transform:translateY(-3px) scale(1.04)}.b:active{transform:scale(.97)}
-.yes{background:linear-gradient(135deg,#ffb3c6,#ff8fab);color:#fff}
-.no{background:var(--blue);color:#4f7596}
-.b:disabled{opacity:.6;cursor:default;transform:none}
-.card{background:var(--card);border-radius:28px;padding:26px 22px;box-shadow:0 10px 30px var(--sh);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{from{transform:scale(.7);opacity:0}}
-.big{width:90px;height:90px;margin:0 auto 8px}
-.msg{font-size:1.4rem;margin:6px 0 0}
-.note{font-size:.85rem;color:var(--soft);margin-top:14px}
-.hidden{display:none!important}
-.modal{position:fixed;inset:0;z-index:10;background:rgba(122,74,92,.3);display:flex;align-items:center;justify-content:center;padding:20px}
-.panel{width:100%;max-width:320px;text-align:center}
-input{width:100%;padding:12px 16px;border-radius:999px;border:2px solid var(--pink);background:var(--cream);color:var(--ink);font:1rem 'Fredoka',sans-serif;text-align:center;margin:12px 0 8px;outline:none}
-input:focus{border-color:var(--pink2)}
-.err{color:#d9546f;font-size:.9rem;min-height:1.2em;margin:4px 0 10px}
-.small{border:0;background:none;color:var(--soft);margin-top:10px;font-size:.9rem;text-decoration:underline}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.stat{background:var(--cream);border-radius:18px;padding:12px 4px}.stat b{display:block;font-size:1.7rem;color:var(--pink2)}.stat span{font-size:.8rem;color:var(--soft)}
-.list{max-height:40vh;overflow-y:auto;text-align:left;margin:0 0 14px;padding:0;list-style:none}
-.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:var(--cream);margin-bottom:8px;font-size:.92rem}
-.tag{font-weight:600}.tag.y{color:var(--pink2)}.tag.n{color:#6f9cc4}
-body,button,input,.admin-btn{font-family:'Baloo 2','Fredoka','Trebuchet MS',sans-serif!important}
-h1,h2,.brand{font-family:'Cherry Bomb One','Pacifico','Brush Script MT',cursive!important;font-weight:400}
-.q{letter-spacing:.5px;text-shadow:0 3px 0 #fff,0 6px 14px var(--sh)}
-.brand{letter-spacing:1px;font-size:1.25rem}
-</style></head>
-<body>
-<div id="fx"></div>
-<button class="admin-btn" id="adminBtn">Admin</button>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Birthday Surprise for P'Frame (24/12)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Mali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-<main id="home">
-  <p class="brand">One More Chance</p>
-  <svg class="env" viewBox="0 0 150 130" aria-hidden="true">
-    <rect x="15" y="40" width="120" height="80" rx="14" fill="#fff8ec" stroke="#ffb3c6" stroke-width="3"/>
-    <path d="M18 46 L75 92 L132 46" fill="none" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <g class="flap"><path d="M15 54 Q15 40 29 40 H121 Q135 40 135 54 L75 96 Z" fill="#ffd9e3" stroke="#ffb3c6" stroke-width="3" stroke-linejoin="round"/></g>
-    <path class="beat" d="M75 84 C52 66 58 48 70 52 C73 53 75 56 75 58 C75 56 77 53 80 52 C92 48 98 66 75 84Z" fill="#ff8fab" transform="translate(0,-14)"/>
-    <circle cx="30" cy="22" r="3" fill="#bfe0ff"/><circle cx="125" cy="18" r="4" fill="#ffd9e3"/>
-  </svg>
-  <h1 class="q" id="qTitle">Can we get back together, please?</h1>
-  <div class="row" id="btns">
-    <button class="b yes" id="yes">Yes, Please! ♡</button>
-    <button class="b no" id="no">No</button>
+  <style>
+    body {
+      font-family: 'Quicksand', 'Mali', sans-serif;
+    }
+    .font-thai {
+      font-family: 'Mali', 'Quicksand', sans-serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(4deg); }
+    }
+    @keyframes floatDelayed {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(-5deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.08) rotate(2deg); }
+    }
+    @keyframes smokeRise {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.3); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+    .animate-float-delayed { animation: floatDelayed 6.2s ease-in-out infinite; }
+    .animate-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+    .animate-twinkle-delayed { animation: twinkle 3.6s ease-in-out 1.2s infinite; }
+    .animate-flicker { animation: flicker 0.6s ease-in-out infinite; }
+    .animate-smoke { animation: smokeRise 2.5s ease-out forwards; }
+    .animate-confetti-fall { animation: confettiFall linear forwards; }
+    .animate-fadeIn { animation: fadeIn 0.45s ease-out forwards; }
+    .flower-node {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .flower-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(147, 51, 234, 0.35));
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full bg-gradient-to-br from-[#FAF5FF] via-[#FFFDF9] to-[#F3E8FF] text-[#4A2C18] relative overflow-x-hidden flex flex-col justify-between selection:bg-[#D8B4FE] selection:text-[#4A2C18]">
+
+  <!-- ======================================================================
+       AMBIENT FLOATING FANTASY BACKGROUND DECORATIONS
+  ====================================================================== -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#E6D5F7] rounded-full mix-blend-multiply filter blur-3xl opacity-60 animate-pulse"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 bg-[#F3E8FF] rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
+    <div class="absolute -bottom-24 left-1/4 w-96 h-96 bg-[#FDE8E8] rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+
+    <!-- Floating Butterfly -->
+    <svg class="absolute top-12 left-[8%] w-10 h-10 text-[#A78BFA] animate-float-slow opacity-75" viewBox="0 0 64 64" fill="none">
+      <path d="M32 32C24 14 6 12 8 28C9 36 22 36 32 32Z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="2"/>
+      <path d="M32 32C40 14 58 12 56 28C55 36 42 36 32 32Z" fill="#DDD6FE" stroke="#6D28D9" stroke-width="2"/>
+      <path d="M32 32C22 36 12 48 22 52C28 54 31 42 32 32Z" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2"/>
+      <path d="M32 32C42 36 52 48 42 52C36 54 33 42 32 32Z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="2"/>
+      <line x1="32" y1="22" x2="32" y2="44" stroke="#4C1D95" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Floating Balloons -->
+    <svg class="absolute top-24 right-[10%] w-12 h-16 animate-float-delayed opacity-80" viewBox="0 0 64 90" fill="none">
+      <ellipse cx="32" cy="28" rx="20" ry="24" fill="#D8B4FE" stroke="#7E22CE" stroke-width="2"/>
+      <ellipse cx="25" cy="20" rx="4" ry="7" transform="rotate(-20 25 20)" fill="#FFFFFF" opacity="0.7"/>
+      <path d="M29 52L35 52L32 57Z" fill="#A855F7"/>
+      <path d="M32 57C32 68 26 74 34 86" stroke="#7E22CE" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="absolute bottom-20 left-[12%] w-11 h-14 animate-float-slow opacity-75" viewBox="0 0 64 90" fill="none">
+      <ellipse cx="32" cy="28" rx="18" ry="22" fill="#FBCFE8" stroke="#9D174D" stroke-width="2"/>
+      <ellipse cx="26" cy="20" rx="3.5" ry="6" transform="rotate(-20 26 20)" fill="#FFFFFF" opacity="0.8"/>
+      <path d="M32 50C30 64 36 72 30 85" stroke="#9D174D" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Twinkling Stars -->
+    <svg class="absolute top-[18%] left-[25%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#C084FC" />
+    </svg>
+    <svg class="absolute top-[40%] right-[18%] w-6 h-6 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#FDE047" stroke="#7C4A2D" stroke-width="1.2" />
+    </svg>
+    <svg class="absolute bottom-[28%] right-[24%] w-5 h-5 animate-twinkle" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#A855F7" />
+    </svg>
+    <svg class="absolute top-[65%] left-[15%] w-4 h-4 animate-twinkle-delayed" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z" fill="#D8B4FE" />
+    </svg>
   </div>
-  <div id="result" class="card hidden"></div>
-  <p class="note hidden" id="saveNote"></p>
-</main>
 
-<div class="modal hidden" id="loginModal"><div class="card panel">
-  <h2 style="margin:0;color:var(--pink2)">Admin</h2>
-  <form id="loginForm" action="javascript:void(0)" novalidate>
-    <input id="pw" type="password" inputmode="numeric" placeholder="Admin password" autocomplete="off">
-    <div class="err" id="loginErr"></div>
-    <button class="b yes" id="loginGo" type="submit" style="padding:10px 26px">Login</button>
-  </form>
-  <button class="b no" id="loginClose" type="button" style="padding:8px 24px;font-size:.95rem;margin-top:12px">Close</button>
-</div></div>
+  <!-- Confetti Container -->
+  <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden"></div>
 
-<main id="dash" class="hidden"><div class="card">
-  <h2 style="margin:0;color:var(--pink2);font-size:1.8rem">Admin Dashboard</h2>
-  <div class="stats"><div class="stat"><b id="sT">0</b><span>Total</span></div><div class="stat"><b id="sY">0</b><span>Yes, Please!</span></div><div class="stat"><b id="sN">0</b><span>No</span></div></div>
-  <ul class="list" id="list"></ul>
-  <button class="b yes" id="back" style="padding:10px 26px">Back to main page</button>
-</div></main>
+  <!-- ======================================================================
+       TOP HEADER BAR
+  ====================================================================== -->
+  <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E9D5FF] shadow-sm">
+      <svg class="w-4 h-4 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+      </svg>
+      <span class="text-xs sm:text-sm font-bold tracking-wide text-[#5C3A21]">
+        24/12 • P'Frame's Day
+      </span>
+    </div>
 
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-// decorations: tiny hearts + sparkles
-const fx=$('fx'),cols=['#ffb3c6','#ff8fab','#bfe0ff','#ffd9e3'];
-const heart=(c,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 21C4 14 3 9 6 6.5 8.5 4.5 11 6 12 8c1-2 3.5-3.500 6-1.500 3 2.500 2 7.500-6 14.500z" fill="${c}"/></svg>`;
-for(let i=0;i<16;i++){const d=document.createElement('div');d.className='f';d.style.left=Math.random()*100+'%';d.style.animationDuration=(9+Math.random()*10)+'s';d.style.animationDelay=(-Math.random()*15)+'s';d.innerHTML=heart(cols[i%4],10+Math.random()*14);fx.appendChild(d)}
-for(let i=0;i<14;i++){const d=document.createElement('div');d.className='sp';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=Math.random()*3+'s';d.innerHTML=`<svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="${i%2?'#bfe0ff':'#ffe3a8'}"/></svg>`;fx.appendChild(d)}
+    <!-- Step Indicator Pills -->
+    <div id="step-dots" class="hidden md:flex items-center gap-1.5 bg-white/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#E9D5FF]"></div>
 
-let db=null,uid=null,user=null;
-(async()=>{try{user=await claude.use('user');db=await claude.use('db');if(user)uid=await user.id()}catch(e){db=null}})();
-// wait helper (capabilities resolve a moment after load)
-const ready=async()=>{for(let i=0;i<30&&!(db&&uid);i++)await new Promise(r=>setTimeout(r,200));return !!(db&&uid)};
+    <!-- Controls: Music Toggle & Creator Admin Button -->
+    <div class="flex items-center gap-2">
+      <button
+        id="music-toggle-btn"
+        onclick="toggleMusic()"
+        class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-white/90 text-[#5C3A21] border-[#DDD6FE] hover:bg-[#F3E8FF]"
+        aria-label="Toggle Birthday Music"
+      >
+        <svg id="music-icon-off" class="w-4 h-4 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <svg id="music-icon-on" class="w-4 h-4 animate-pulse hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span id="music-label">Music OFF</span>
+      </button>
 
-const bigHeart=`<svg class="big beat" viewBox="0 0 24 24"><path d="M12 21C4 14 3 9 6 6.500 8.500 4.500 11 6 12 8c1-2 3.500-3.500 6-1.500 3 2.500 2 7.500-6 14.500z" fill="#ff8fab"/></svg>`;
-async function answer(a){
-  $('yes').disabled=$('no').disabled=true;
-  $('btns').classList.add('hidden');$('qTitle').classList.add('hidden');
-  const r=$('result');r.classList.remove('hidden');
-  r.innerHTML=(a==='yes'?bigHeart+'<p class="msg">Really? You\u2019ve made me so happy! \u2661</p>':'<p class="msg">I understand. Thank you for being honest. \u2661</p>');
-  const n=$('saveNote');
-  try{
-    if(!(await ready()))throw 0;
-    await db.collection('responses').doc(uid).set({answer:a,at:new Date().toISOString()});
-  }catch(e){n.textContent='Your answer could not be saved this time.';n.classList.remove('hidden')}
-}
-$('yes').onclick=()=>answer('yes');$('no').onclick=()=>answer('no');
+      <button
+        onclick="openAdminModal()"
+        class="p-2 rounded-full bg-white/85 text-[#7C4A2D] border border-[#DDD6FE] hover:bg-[#F3E8FF] transition-all shadow-sm"
+        title="Creator Admin View"
+        aria-label="Creator Admin View"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-// admin
-const open=()=>{$('loginModal').classList.remove('hidden');$('pw').value='';$('loginErr').textContent='';$('pw').focus()};
-$('adminBtn').onclick=open;$('loginClose').onclick=()=>$('loginModal').classList.add('hidden');
-function sha(s){s='omc:'+s;const b=unescape(encodeURIComponent(s)),K=[],H=[];let p=0,c={};for(let i=2;p<64;i++){if(!c[i]){for(let j=i*i;j<313;j+=i)c[j]=1;K[p]=(Math.pow(i,1/3)*4294967296)|0;if(p<8)H[p]=(Math.pow(i,.5)*4294967296)|0;p++}}
-const w=[],l=b.length*8;let m=b+'\x80';while(m.length%64-56)m+='\0';for(let i=0;i<m.length;i++)w[i>>2]|=m.charCodeAt(i)<<(24-(i%4)*8);w[w.length]=Math.floor(l/4294967296);w[w.length]=l;
-for(let j=0;j<w.length;){const v=w.slice(j,j+=16),o=H.slice(0);for(let i=0;i<64;i++){const a=v[i-15],e=v[i-2],x=o[0],y=o[4];const t=o[7]+(((y>>>6)|(y<<26))^((y>>>11)|(y<<21))^((y>>>25)|(y<<7)))+((y&o[5])^(~y&o[6]))+K[i]+(v[i]=i<16?v[i]:(v[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+v[i-7]+(((e>>>17)|(e<<15))^((e>>>19)|(e<<13))^(e>>>10)))|0);const q=(((x>>>2)|(x<<30))^((x>>>13)|(x<<19))^((x>>>22)|(x<<10)))+((x&o[1])^(x&o[2])^(o[1]&o[2]));o.unshift((t+q)|0);o[4]=(o[4]+t)|0;o.pop()}for(let i=0;i<8;i++)H[i]=(H[i]+o[i])|0}
-return H.map(n=>('00000000'+(n>>>0).toString(16)).slice(-8)).join('')}
-let busy=false;
-async function login(){
-  if(busy)return;busy=true;
-  const err=$('loginErr'),go=$('loginGo');err.style.color='';err.textContent='Checking\u2026';go.disabled=true;
-  const fail=m=>{err.style.color='#d9546f';err.textContent=m||'Incorrect password. Please try again.'};
-  try{
-    const pw=$('pw').value.trim();
-    if(!pw)return fail();
-    if(!(await ready()))return fail('Database unavailable. Open this page in claude.ai while signed in as the owner.');
-    let snap;
-    try{snap=await db.doc('admin/config').get()}catch(e){console.error('admin/config read failed',e);return fail()}  // only the administrator can read this
-    if(!snap.exists||snap.data().hash!==sha(pw))return fail();
-    let rows=[];
-    try{const all=await db.collection('responses').get();rows=all.docs.map(d=>d.data()).filter(r=>r&&r.at)}catch(e){console.error('responses read failed',e)}
-    err.textContent='';show(rows);
-  }catch(e){console.error('login error',e);fail('Something went wrong. Please try again.')}
-  finally{busy=false;go.disabled=false}
-}
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();login()});
-$('pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login()}});
-$('loginGo').addEventListener('click',e=>{e.preventDefault();login()});
-function show(rows){
-  rows.sort((a,b)=>b.at.localeCompare(a.at));
-  const y=rows.filter(r=>r.answer==='yes').length;
-  $('sT').textContent=rows.length;$('sY').textContent=y;$('sN').textContent=rows.length-y;
-  const L=$('list');L.innerHTML='';
-  if(!rows.length)L.innerHTML='<li>No responses yet.</li>';
-  rows.forEach(r=>{const li=document.createElement('li');const t=document.createElement('span');t.className='tag '+(r.answer==='yes'?'y':'n');t.textContent=r.answer==='yes'?'Yes, Please! \u2661':'No';const d=document.createElement('span');d.textContent=new Date(r.at).toLocaleString();li.append(t,d);L.appendChild(li)});
-  $('loginModal').classList.add('hidden');$('home').classList.add('hidden');$('adminBtn').classList.add('hidden');$('dash').classList.remove('hidden');
-}
-$('back').onclick=()=>{$('dash').classList.add('hidden');$('list').innerHTML='';$('home').classList.remove('hidden');$('adminBtn').classList.remove('hidden')};
-})();
-</script></body></html>
+  <!-- ======================================================================
+       MAIN STORYBOOK CARD CONTAINER
+  ====================================================================== -->
+  <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-4">
+    <div class="w-full max-w-2xl bg-[#FFFDF9]/90 backdrop-blur-xl rounded-[2rem] border-2 border-[#E9D5FF] shadow-[0_20px_50px_rgba(147,51,234,0.12)] p-6 sm:p-10 transition-all duration-500">
+      
+      <!-- Top Ribbon Badge -->
+      <div class="flex justify-center mb-3">
+        <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F3E8FF] text-[#7E22CE] border border-[#DDD6FE]">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
+            <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
+          </svg>
+          <span>A Little Birthday Surprise for P'Frame</span>
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
+            <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- Dynamic Step Content Area -->
+      <div id="step-content"></div>
+
+      <!-- Bottom Navigation Bar -->
+      <div class="mt-8 pt-4 border-t border-[#F3E8FF] flex items-center justify-between">
+        <button
+          id="prev-btn"
+          onclick="prevStep()"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>ย้อนกลับ</span>
+        </button>
+
+        <span id="step-footer-label" class="text-xs font-bold text-[#9333EA]"></span>
+
+        <button
+          id="next-btn"
+          onclick="nextStep()"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-[#5C3A21] bg-[#F3E8FF]/80 hover:bg-[#E9D5FF] disabled:opacity-35 disabled:pointer-events-none transition-all"
+        >
+          <span>ถัดไป</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer class="relative z-10 text-center pb-4 px-4 text-xs text-[#7C4A2D]/80 font-medium flex items-center justify-center gap-1">
+    <span>Made with</span>
+    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 inline-block" fill="none">
+      <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
+    </svg>
+    <span>Lavender & Chocolate Magic for P'Frame's Birthday (24/12)</span>
+  </footer>
+
+  <!-- ======================================================================
+       CREATOR ADMIN MODAL (Passcode: 2222)
+  ====================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 bg-[#4A2C18]/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#FFFDF9] rounded-3xl border-2 border-[#C084FC] p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-[#5C3A21] font-bold">
+          <svg id="admin-lock-icon" class="w-5 h-5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Creator Admin • อ่านคำอธิษฐาน</span>
+        </div>
+        <button onclick="closeAdminModal()" class="text-sm font-bold text-[#7C4A2D] hover:text-[#9333EA] px-2 py-1">✕</button>
+      </div>
+
+      <div id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       APPLICATION JAVASCRIPT LOGIC
+  ====================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. WEB AUDIO MUSIC BOX SYNTHESIZER
+    // ------------------------------------------------------------------------
+    class MusicBoxPlayer {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.noteIndex = 0;
+        this.melody = [
+          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 2.0 },
+          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 1.0 }, { f: 261.63, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.0 },
+          { f: 261.63, d: 0.75 }, { f: 261.63, d: 0.25 }, { f: 523.25, d: 1.0 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 329.63, d: 1.0 }, { f: 293.66, d: 2.0 },
+          { f: 466.16, d: 0.75 }, { f: 466.16, d: 0.25 }, { f: 440.00, d: 1.0 }, { f: 349.23, d: 1.0 }, { f: 392.00, d: 1.0 }, { f: 349.23, d: 2.5 },
+        ];
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTone(freq, duration) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const overtone = this.ctx.createOscillator();
+        const overGain = this.ctx.createGain();
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.85);
+
+        overGain.gain.setValueAtTime(0.001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.025, now + 0.02);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.4);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        gain.connect(this.ctx.destination);
+        overGain.connect(this.ctx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration * 0.9);
+        overtone.stop(now + duration * 0.5);
+      }
+      scheduleNext() {
+        if (!this.isPlaying) return;
+        const note = this.melody[this.noteIndex];
+        const tempo = 480;
+        const durationSec = (note.d * tempo) / 1000;
+        this.playTone(note.f, durationSec * 1.4);
+        this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+        this.timer = setTimeout(() => this.scheduleNext(), note.d * tempo);
+      }
+      start() {
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.scheduleNext();
+      }
+      stop() {
+        this.isPlaying = false;
+        if (this.timer) {
+          clearTimeout(this.timer);
+          this.timer = null;
+        }
+      }
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+          return false;
+        } else {
+          this.start();
+          return true;
+        }
+      }
+    }
+
+    const musicPlayer = new MusicBoxPlayer();
+
+    // ------------------------------------------------------------------------
+    // 2. APPLICATION STATE & STORAGE
+    // ------------------------------------------------------------------------
+    const STORAGE_KEY = 'pframe_birthday_2412_wish_v1';
+    const state = {
+      step: 1,
+      isMusicPlaying: false,
+      giftOpened: false,
+      candlesLit: true,
+      showSmoke: false,
+      savedWish: null,
+      wishStatus: { type: '', message: '' },
+      selectedFlower: null,
+      envelopeOpen: false,
+      isAdminUnlocked: false,
+      adminError: '',
+    };
+
+    const stepTitles = [
+      '1. Welcome Gift',
+      '2. Birthday Cake',
+      '3. Make a Wish',
+      '4. Wish Bouquet',
+      '5. Birthday Letter',
+      '6. Thank You',
+    ];
+
+    // Load saved wish from localStorage on startup
+    function loadSavedWish() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state.savedWish = JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('Failed to read wish from storage:', e);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. CUSTOM SVG HELPERS (Zero standard emojis)
+    // ------------------------------------------------------------------------
+    const svgHeart = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.8 8.4 3.8C10.1 3.8 11.4 4.7 12 5.9C12.6 4.7 13.9 3.8 15.6 3.8C18.2 3.8 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="8" cy="7.5" r="1.2" fill="#FFFDF9"/>
+      </svg>`;
+
+    const svgSparkle = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#FDE047" stroke="#7C4A2D" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>`;
+
+    const svgCake = (cls = 'w-5 h-5 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        <rect x="4" y="11" width="16" height="9" rx="2.5" fill="#7C4A2D" stroke="#4A2C18" stroke-width="1.8"/>
+        <path d="M4 13C4 11.5 5.5 11 7 11H17C18.5 11 20 11.5 20 13V14.5C20 15.5 18.5 15.5 18.5 14.2C18.5 13.5 17 13.5 17 14.8C17 16 15 16 15 14.5C15 13.5 13.5 13.5 13.5 14.8C13.5 16 11.5 16 11.5 14.5C11.5 13.5 10 13.5 10 14.8C10 16 8 16 8 14.5C8 13.5 6.5 13.5 6.5 14.8C6.5 15.5 4 15.5 4 14.5V13Z" fill="#E9D5FF"/>
+        <rect x="11" y="6" width="2" height="5" rx="1" fill="#C084FC" stroke="#4A2C18" stroke-width="1.2"/>
+        <path d="M12 2C10.8 3.5 10.8 5 12 5.6C13.2 5 13.2 3.5 12 2Z" fill="#FB923C"/>
+      </svg>`;
+
+    const svgFlower = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        ${[0, 72, 144, 216, 288].map(deg => `<ellipse cx="12" cy="6.5" rx="3.2" ry="4.5" transform="rotate(${deg} 12 12)" fill="#D8B4FE" stroke="#5C3A21" stroke-width="1.5"/>`).join('')}
+        <circle cx="12" cy="12" r="3.2" fill="#FDE047" stroke="#5C3A21" stroke-width="1.5"/>
+      </svg>`;
+
+    const svgStar = (cls = 'w-4 h-4 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        <path d="M12 2.5L14.9 8.5L21.5 9.4L16.7 14L17.9 20.5L12 17.4L6.1 20.5L7.3 14L2.5 9.4L9.1 8.5L12 2.5Z" fill="#FDE047" stroke="#5C3A21" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>`;
+
+    const svgEnvelope = (cls = 'w-5 h-5 inline-block align-text-bottom mx-0.5') => `
+      <svg viewBox="0 0 24 24" class="${cls}" fill="none">
+        <rect x="3" y="5" width="18" height="14" rx="3" fill="#EDE9FE" stroke="#5C3A21" stroke-width="1.8"/>
+        <path d="M3.5 6.5L12 13L20.5 6.5" stroke="#5C3A21" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="13" r="2.2" fill="#C084FC" stroke="#5C3A21" stroke-width="1.2"/>
+      </svg>`;
+
+    function getChibiMascotSVG(mood = 'happy', className = 'w-28 h-28') {
+      const eyes = mood === 'wish'
+        ? `<path d="M54 94C58 88 66 88 70 94" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
+           <path d="M90 94C94 88 102 88 106 94" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<ellipse cx="62" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
+           <circle cx="60" cy="91" r="2.5" fill="#FFFFFF"/>
+           <circle cx="64" cy="96" r="1.2" fill="#FFFFFF"/>
+           <ellipse cx="98" cy="94" rx="6" ry="7.5" fill="#4A2C18"/>
+           <circle cx="96" cy="91" r="2.5" fill="#FFFFFF"/>
+           <circle cx="100" cy="96" r="1.2" fill="#FFFFFF"/>`;
+
+      return `
+        <svg viewBox="0 0 160 160" class="${className}" fill="none">
+          <path d="M52 68C42 26 56 14 66 22C74 28 70 54 68 68" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M56 60C50 34 57 24 62 29C66 34 64 50 63 60" fill="#F3E8FF"/>
+          <path d="M108 68C118 26 104 14 94 22C86 28 90 54 92 68" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M104 60C110 34 103 24 98 29C94 34 96 50 97 60" fill="#F3E8FF"/>
+          <path d="M46 46L32 38L35 54L46 46Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M46 46L58 36L57 52L46 46Z" fill="#C084FC" stroke="#5C3A21" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="46" cy="46" r="4" fill="#FDE047" stroke="#5C3A21" stroke-width="2"/>
+          <ellipse cx="80" cy="96" rx="46" ry="38" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5"/>
+          ${eyes}
+          <ellipse cx="48" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
+          <ellipse cx="112" cy="104" rx="7" ry="4" fill="#FBCFE8" opacity="0.85"/>
+          <path d="M74 104C76 108 80 108 80 104C80 108 84 108 86 104" stroke="#5C3A21" stroke-width="3" stroke-linecap="round"/>
+          <path d="M54 130C62 142 98 142 106 130" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
+          <circle cx="80" cy="136" r="5" fill="#C084FC" stroke="#5C3A21" stroke-width="2"/>
+        </svg>`;
+    }
+
+    function getGiftBoxHTML(isOpen) {
+      return `
+        <div class="relative flex flex-col items-center justify-center my-2 select-none">
+          <svg viewBox="0 0 280 260" class="w-64 h-60 sm:w-72 sm:h-68 drop-shadow-xl overflow-visible">
+            <circle cx="140" cy="150" r="95" fill="#E9D5FF" opacity="0.55" />
+            <g class="transition-all duration-700 ease-out ${isOpen ? 'opacity-100 -translate-y-12 scale-100' : 'opacity-0 translate-y-6 scale-75'}">
+              <path d="M116 105C108 72 120 62 128 70C134 76 131 95 129 105" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
+              <path d="M164 105C172 72 160 62 152 70C146 76 149 95 151 105" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
+              <ellipse cx="140" cy="122" rx="34" ry="27" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3"/>
+              <circle cx="127" cy="120" r="4.5" fill="#4A2C18"/>
+              <circle cx="125.5" cy="118.5" r="1.8" fill="#FFF"/>
+              <circle cx="153" cy="120" r="4.5" fill="#4A2C18"/>
+              <circle cx="151.5" cy="118.5" r="1.8" fill="#FFF"/>
+              <ellipse cx="117" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
+              <ellipse cx="163" cy="127" rx="5" ry="3" fill="#FBCFE8"/>
+              <path d="M135 128C137 131 140 131 140 128C140 131 143 131 145 128" stroke="#5C3A21" stroke-width="2.5" stroke-linecap="round"/>
+              <g transform="translate(82, 72)" class="animate-bounce">
+                <path d="M10 17C10 17 2 12 2 6.8C2 4.2 4 2.5 6.4 2.5C7.8 2.5 9.1 3.3 10 4.4C10.9 3.3 12.2 2.5 13.6 2.5C16 2.5 18 4.2 18 6.8C18 12 10 17 10 17Z" fill="#C084FC" stroke="#5C3A21" stroke-width="1.8"/>
+              </g>
+              <g transform="translate(178, 68)" class="animate-pulse">
+                <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#FDE047" stroke="#5C3A21" stroke-width="1.6"/>
+              </g>
+              <g transform="translate(131, 36)">
+                <path d="M9 0L11.5 6.2L18 7.2L13.2 11.8L14.4 18.2L9 15L3.6 18.2L4.8 11.8L0 7.2L6.5 6.2L9 0Z" fill="#FBCFE8" stroke="#5C3A21" stroke-width="1.6"/>
+              </g>
+            </g>
+            <rect x="65" y="135" width="150" height="100" rx="14" fill="#D8B4FE" stroke="#5C3A21" stroke-width="3.5"/>
+            <circle cx="88" cy="160" r="4" fill="#F3E8FF"/>
+            <circle cx="88" cy="205" r="4" fill="#F3E8FF"/>
+            <circle cx="192" cy="160" r="4" fill="#F3E8FF"/>
+            <circle cx="192" cy="205" r="4" fill="#F3E8FF"/>
+            <rect x="126" y="135" width="28" height="100" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
+            <rect x="136" y="135" width="8" height="100" fill="#FDE68A" opacity="0.6"/>
+            <g class="transition-all duration-700 origin-bottom-left ${isOpen ? '-translate-y-16 -rotate-12 opacity-90' : 'translate-y-0 rotate-0'}">
+              <rect x="57" y="112" width="166" height="30" rx="10" fill="#C084FC" stroke="#5C3A21" stroke-width="3.5"/>
+              <rect x="124" y="112" width="32" height="30" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3"/>
+              <path d="M140 112C115 80 82 90 95 112C105 116 125 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3.5"/>
+              <path d="M140 112C165 80 198 90 185 112C175 116 155 114 140 112Z" fill="#7C4A2D" stroke="#5C3A21" stroke-width="3.5"/>
+              <circle cx="140" cy="108" r="11" fill="#A855F7" stroke="#5C3A21" stroke-width="3"/>
+              <circle cx="137" cy="105" r="3" fill="#FFF" opacity="0.7"/>
+            </g>
+            <g transform="translate(166, 148) rotate(10)">
+              <rect x="0" y="0" width="52" height="28" rx="8" fill="#FFFBEB" stroke="#5C3A21" stroke-width="2.5"/>
+              <circle cx="8" cy="14" r="3" fill="#C084FC"/>
+              <text x="31" y="18" text-anchor="middle" fill="#5C3A21" font-size="12" font-weight="800" font-family="sans-serif">24/12</text>
+            </g>
+          </svg>
+        </div>`;
+    }
+
+    function getCakeHTML(candlesLit, showSmoke) {
+      const pearls = [82, 104, 126, 148, 170, 192, 214, 236]
+        .map(cx => `<circle cx="${cx}" cy="232" r="7" fill="#FFFDF9" stroke="#4A2C18" stroke-width="2.5"/>`)
+        .join('');
+
+      const berries = [
+        { x: 112, y: 92 }, { x: 160, y: 90 }, { x: 208, y: 92 },
+        { x: 82, y: 156 }, { x: 238, y: 156 }
+      ].map(b => `
+        <g transform="translate(${b.x}, ${b.y})">
+          <path d="M0 -8C8 -8 10 2 0 11C-10 2 -8 -8 0 -8Z" fill="#FB7185" stroke="#4A2C18" stroke-width="2"/>
+          <path d="M-6 -8L0 -4L6 -8L3 -11L0 -8L-3 -11Z" fill="#4ADE80" stroke="#4A2C18" stroke-width="1.5"/>
+          <circle cx="-2" cy="-2" r="0.8" fill="#FFF"/>
+          <circle cx="2" cy="1" r="0.8" fill="#FFF"/>
+          <circle cx="-1" cy="4" r="0.8" fill="#FFF"/>
+        </g>`).join('');
+
+      const candles = [132, 160, 188].map((cx, idx) => `
+        <g transform="translate(${cx}, 62)">
+          <rect x="-5" y="0" width="10" height="38" rx="4" fill="${idx === 1 ? '#C084FC' : '#FBCFE8'}" stroke="#4A2C18" stroke-width="2.2"/>
+          <line x1="-5" y1="10" x2="5" y2="14" stroke="#FFF" stroke-width="2"/>
+          <line x1="-5" y1="22" x2="5" y2="26" stroke="#FFF" stroke-width="2"/>
+          <line x1="0" y1="0" x2="0" y2="-6" stroke="#4A2C18" stroke-width="2" stroke-linecap="round"/>
+          ${candlesLit ? `
+            <g class="animate-flicker">
+              <ellipse cx="0" cy="-16" rx="10" ry="14" fill="#FDE047" opacity="0.35"/>
+              <path d="M0 -26C-6 -18 -6 -10 0 -7C6 -10 6 -18 0 -26Z" fill="#FB923C" stroke="#EA580C" stroke-width="1"/>
+              <path d="M0 -21C-3 -16 -3 -11 0 -9C3 -11 3 -16 0 -21Z" fill="#FEF08A"/>
+            </g>` : ''}
+          ${(!candlesLit && showSmoke) ? `
+            <g class="animate-smoke">
+              <path d="M0 -8C-5 -16 5 -22 -1 -32" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+              <circle cx="2" cy="-38" r="2.5" fill="#D1D5DB" opacity="0.6"/>
+            </g>` : ''}
+        </g>`).join('');
+
+      return `
+        <div class="relative flex flex-col items-center justify-center my-2 select-none">
+          <svg viewBox="0 0 320 290" class="w-72 h-68 sm:w-80 sm:h-72 drop-shadow-xl overflow-visible">
+            <ellipse cx="160" cy="258" rx="115" ry="16" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3.5"/>
+            <path d="M142 238L135 256H185L178 238Z" fill="#DDD6FE" stroke="#5C3A21" stroke-width="3"/>
+            <ellipse cx="160" cy="236" rx="125" ry="18" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5"/>
+            <rect x="65" y="165" width="190" height="70" rx="16" fill="#6B3E26" stroke="#4A2C18" stroke-width="3.5"/>
+            <path d="M65 178C65 166 78 165 90 165H230C242 165 255 166 255 178V188C255 196 243 196 243 187C243 181 232 181 232 190C232 200 218 200 218 188C218 180 205 180 205 192C205 202 190 202 190 189C190 181 176 181 176 191C176 201 160 201 160 188C160 180 145 180 145 192C145 202 130 202 130 189C130 181 115 181 115 191C115 200 100 200 100 188C100 180 86 180 86 190C86 198 65 196 65 186V178Z" fill="#D8B4FE" stroke="#4A2C18" stroke-width="3"/>
+            ${pearls}
+            <rect x="98" y="102" width="124" height="64" rx="14" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3.5"/>
+            <path d="M98 114C98 103 108 102 118 102H202C212 102 222 103 222 114V123C222 130 212 130 212 122C212 116 200 116 200 126C200 134 186 134 186 123C186 116 172 116 172 127C172 135 156 135 156 123C156 116 142 116 142 126C142 134 126 134 126 122C126 116 112 116 112 125C112 132 98 130 98 122V114Z" fill="#FFFDF9" stroke="#4A2C18" stroke-width="3"/>
+            <circle cx="142" cy="212" r="4" fill="#FFFDF9"/>
+            <circle cx="178" cy="212" r="4" fill="#FFFDF9"/>
+            <ellipse cx="132" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
+            <ellipse cx="188" cy="217" rx="5" ry="3" fill="#F472B6" opacity="0.8"/>
+            <path d="M155 215C157 219 163 219 165 215" stroke="#FFFDF9" stroke-width="2.5" stroke-linecap="round"/>
+            ${berries}
+            ${candles}
+          </svg>
+        </div>`;
+    }
+
+    function getBouquetHTML(selectedIndex, hasWish) {
+      const flowers = [
+        { id: 0, x: 92, y: 128, scale: 0.96, color: '#DDD6FE', center: '#FDE047' },
+        { id: 1, x: 132, y: 86, scale: 1.04, color: '#C084FC', center: '#FEF08A' },
+        { id: 2, x: 180, y: 74, scale: 1.15, color: '#A855F7', center: '#FDE047' },
+        { id: 3, x: 228, y: 86, scale: 1.04, color: '#F472B6', center: '#FEF08A' },
+        { id: 4, x: 268, y: 128, scale: 0.96, color: '#E879F9', center: '#FDE047' },
+        { id: 5, x: 112, y: 158, scale: 1.0, color: '#FBCFE8', center: '#F59E0B' },
+        { id: 6, x: 154, y: 122, scale: 1.08, color: '#E9D5FF', center: '#FDE047' },
+        { id: 7, x: 206, y: 122, scale: 1.08, color: '#D8B4FE', center: '#FEF08A' },
+        { id: 8, x: 248, y: 158, scale: 1.0, color: '#C084FC', center: '#F59E0B' },
+        { id: 9, x: 145, y: 168, scale: 1.02, color: '#A855F7', center: '#FEF08A' },
+        { id: 10, x: 180, y: 154, scale: 1.12, color: '#F472B6', center: '#FDE047' },
+        { id: 11, x: 215, y: 168, scale: 1.02, color: '#DDD6FE', center: '#F59E0B' },
+      ];
+
+      const lavenderSprigs = [
+        { x: 78, y: 105, rot: -38 },
+        { x: 108, y: 74, rot: -22 },
+        { x: 252, y: 74, rot: 22 },
+        { x: 282, y: 105, rot: 38 },
+      ].map(s => `
+        <g transform="translate(${s.x}, ${s.y}) rotate(${s.rot})">
+          <line x1="0" y1="0" x2="0" y2="36" stroke="#4D7C0F" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="-4" cy="6" rx="4" ry="3" fill="#A855F7" stroke="#5C3A21" stroke-width="1.5"/>
+          <ellipse cx="4" cy="10" rx="4" ry="3" fill="#C084FC" stroke="#5C3A21" stroke-width="1.5"/>
+          <ellipse cx="-4" cy="15" rx="4.5" ry="3.2" fill="#9333EA" stroke="#5C3A21" stroke-width="1.5"/>
+          <ellipse cx="4" cy="19" rx="4.5" ry="3.2" fill="#A855F7" stroke="#5C3A21" stroke-width="1.5"/>
+          <circle cx="0" cy="2" r="3.5" fill="#D8B4FE" stroke="#5C3A21" stroke-width="1.5"/>
+        </g>`).join('');
+
+      const babyBreath = [
+        { x: 118, y: 112 }, { x: 156, y: 94 }, { x: 204, y: 94 },
+        { x: 242, y: 112 }, { x: 134, y: 142 }, { x: 226, y: 142 },
+        { x: 180, y: 114 }, { x: 164, y: 176 }, { x: 196, y: 176 }
+      ].map(d => `
+        <g transform="translate(${d.x}, ${d.y})">
+          <circle cx="0" cy="0" r="5" fill="#FFFDF9" stroke="#5C3A21" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="2" fill="#FDE047"/>
+        </g>`).join('');
+
+      const flowerNodes = flowers.map(f => {
+        const isSel = selectedIndex === f.id;
+        const sc = isSel ? f.scale * 1.18 : f.scale;
+        const petals = [0, 72, 144, 216, 288].map(a =>
+          `<ellipse cx="0" cy="-15" rx="10.5" ry="14" transform="rotate(${a})" fill="${f.color}" stroke="#5C3A21" stroke-width="2.3"/>`
+        ).join('');
+        return `
+          <g transform="translate(${f.x}, ${f.y}) scale(${sc})" onclick="selectFlower(${f.id})" class="flower-node">
+            <circle cx="0" cy="0" r="26" fill="${f.color}" opacity="${isSel ? 0.38 : 0.16}" class="animate-ping" style="animation-duration:3s"/>
+            ${petals}
+            <circle cx="0" cy="0" r="11" fill="${f.center}" stroke="#5C3A21" stroke-width="2.3"/>
+            <circle cx="-3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
+            <circle cx="3.2" cy="-1.5" r="1.4" fill="#5C3A21"/>
+            <path d="M-2.2 2.2C-0.8 4 0.8 4 2.2 2.2" stroke="#5C3A21" stroke-width="1.5" stroke-linecap="round"/>
+          </g>`;
+      }).join('');
+
+      return `
+        <div class="relative flex flex-col items-center justify-center select-none">
+          <svg viewBox="0 0 360 325" class="w-80 h-76 sm:w-96 sm:h-84 drop-shadow-xl overflow-visible">
+            <circle cx="180" cy="140" r="122" fill="#F3E8FF" opacity="0.75"/>
+            <path d="M78 140L180 300L282 140C240 105 120 105 78 140Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M92 144L180 288L268 144C232 116 128 116 92 144Z" fill="#F5F3FF" stroke="#C084FC" stroke-width="2" stroke-linejoin="round"/>
+            <g stroke="#4D7C0F" stroke-width="4" stroke-linecap="round">
+              <line x1="92" y1="130" x2="174" y2="235"/>
+              <line x1="132" y1="90" x2="176" y2="235"/>
+              <line x1="180" y1="78" x2="180" y2="238"/>
+              <line x1="228" y1="90" x2="184" y2="235"/>
+              <line x1="268" y1="130" x2="186" y2="235"/>
+              <line x1="112" y1="160" x2="176" y2="235"/>
+              <line x1="248" y1="160" x2="184" y2="235"/>
+            </g>
+            <ellipse cx="76" cy="148" rx="18" ry="9" transform="rotate(-35 76 148)" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
+            <ellipse cx="284" cy="148" rx="18" ry="9" transform="rotate(35 284 148)" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
+            <ellipse cx="96" cy="176" rx="16" ry="8" transform="rotate(-20 96 176)" fill="#4ADE80" stroke="#3F6212" stroke-width="2.5"/>
+            <ellipse cx="264" cy="176" rx="16" ry="8" transform="rotate(20 264 176)" fill="#4ADE80" stroke="#3F6212" stroke-width="2.5"/>
+            <ellipse cx="180" cy="60" rx="8" ry="15" fill="#86EFAC" stroke="#3F6212" stroke-width="2.5"/>
+            ${lavenderSprigs}
+            ${babyBreath}
+            ${flowerNodes}
+            <path d="M98 188L180 300L180 208Z" fill="#FFFDF9" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M262 188L180 300L180 208Z" fill="#F3E8FF" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
+            <g transform="translate(180, 232)">
+              <path d="M0 0L-30 -17L-23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M0 0L30 -17L23 15L0 0Z" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M-4 4L-19 38" stroke="#7C4A2D" stroke-width="6" stroke-linecap="round"/>
+              <path d="M4 4L19 38" stroke="#7C4A2D" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="8.5" fill="#C084FC" stroke="#4A2C18" stroke-width="2.5"/>
+            </g>
+          </svg>
+          <p class="text-xs sm:text-sm font-semibold text-[#6D28D9] bg-white/85 px-4 py-1.5 rounded-full border border-[#DDD6FE] shadow-sm -mt-1 animate-bounce flex items-center gap-1.5">
+            ${svgSparkle('w-4 h-4')}
+            <span>${hasWish ? 'แตะที่ดอกไม้ดอกไหนก็ได้เพื่อเปิดอ่านคำอธิษฐาน' : 'แตะที่ดอกไม้เพื่อดูคำอธิษฐาน'}</span>
+            ${svgSparkle('w-4 h-4')}
+          </p>
+        </div>`;
+    }
+
+    function getEnvelopeHTML() {
+      return `
+        <div onclick="openEnvelope()" class="relative flex flex-col items-center justify-center cursor-pointer group select-none my-2" role="button" tabindex="0">
+          <svg viewBox="0 0 280 200" class="w-64 h-46 sm:w-72 sm:h-52 drop-shadow-lg transition-transform duration-300 group-hover:scale-105 overflow-visible">
+            <rect x="25" y="45" width="230" height="140" rx="16" fill="#DDD6FE" stroke="#5C3A21" stroke-width="3.5"/>
+            <g>
+              <rect x="42" y="55" width="196" height="115" rx="10" fill="#FFFDF9" stroke="#5C3A21" stroke-width="2.5"/>
+              <text x="140" y="86" text-anchor="middle" fill="#7E22CE" font-size="14" font-weight="bold">For P'Frame</text>
+              <line x1="65" y1="102" x2="215" y2="102" stroke="#E9D5FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="65" y1="116" x2="195" y2="116" stroke="#E9D5FF" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <path d="M25 55L140 125L25 180Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M255 55L140 125L255 180Z" fill="#EDE9FE" stroke="#5C3A21" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M25 180L140 112L255 180Z" fill="#F3E8FF" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M25 50L140 128L255 50Z" fill="#C084FC" stroke="#5C3A21" stroke-width="3.5" stroke-linejoin="round"/>
+            <g transform="translate(140, 118)">
+              <circle cx="0" cy="0" r="20" fill="#7C4A2D" stroke="#4A2C18" stroke-width="3"/>
+              <path d="M0 8C0 8 -9 1 -9 -4C-9 -8 -5 -10 -2 -7L0 -5L2 -7C5 -10 9 -8 9 -4C9 1 0 8 0 8Z" fill="#F3E8FF"/>
+            </g>
+          </svg>
+        </div>`;
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. CONFETTI BURST CONTROLLER
+    // ------------------------------------------------------------------------
+    let confettiTimeout = null;
+    function triggerConfetti(durationMs = 3500) {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#C084FC', '#A855F7', '#F472B6', '#FDE047', '#7C4A2D', '#DDD6FE', '#34D399'];
+      let html = '';
+      for (let i = 0; i < 55; i++) {
+        const left = Math.random() * 100;
+        const delay = Math.random() * 0.5;
+        const dur = 2.2 + Math.random() * 1.8;
+        const color = colors[i % colors.length];
+        const size = 7 + Math.random() * 8;
+        const rotate = Math.random() * 360;
+        const shape = i % 3 === 0 ? 'rounded-full' : i % 3 === 1 ? 'rounded-sm' : 'rotate-45';
+        html += `<div class="absolute top-0 ${shape} animate-confetti-fall" style="left:${left}%;width:${size}px;height:${size * 0.7}px;background-color:${color};animation-delay:${delay}s;animation-duration:${dur}s;transform:rotate(${rotate}deg);"></div>`;
+      }
+      container.innerHTML = html;
+      container.classList.remove('hidden');
+
+      if (confettiTimeout) clearTimeout(confettiTimeout);
+      confettiTimeout = setTimeout(() => {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+      }, durationMs);
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. INTERACTIVE ACTIONS
+    // ------------------------------------------------------------------------
+    function toggleMusic() {
+      const playing = musicPlayer.toggle();
+      state.isMusicPlaying = playing;
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const btn = document.getElementById('music-toggle-btn');
+      const iconOff = document.getElementById('music-icon-off');
+      const iconOn = document.getElementById('music-icon-on');
+      const label = document.getElementById('music-label');
+
+      if (state.isMusicPlaying) {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-[#9333EA] text-white border-[#7E22CE] shadow-purple-200';
+        iconOff.classList.add('hidden');
+        iconOn.classList.remove('hidden');
+        label.textContent = 'Music ON';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-sm border bg-white/90 text-[#5C3A21] border-[#DDD6FE] hover:bg-[#F3E8FF]';
+        iconOff.classList.remove('hidden');
+        iconOn.classList.add('hidden');
+        label.textContent = 'Music OFF';
+      }
+    }
+
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      render();
+    }
+
+    function prevStep() {
+      if (state.step > 1) {
+        state.step--;
+        render();
+      }
+    }
+
+    function nextStep() {
+      if (state.step < 6) {
+        state.step++;
+        render();
+      }
+    }
+
+    function handleOpenGift() {
+      if (!state.giftOpened) {
+        state.giftOpened = true;
+        triggerConfetti(3500);
+        if (!state.isMusicPlaying) {
+          musicPlayer.start();
+          state.isMusicPlaying = true;
+          updateMusicUI();
+        }
+        render();
+      } else {
+        goToStep(2);
+      }
+    }
+
+    function handleBlowCandles() {
+      if (state.candlesLit) {
+        state.candlesLit = false;
+        state.showSmoke = true;
+        triggerConfetti(4000);
+        render();
+      }
+    }
+
+    function handleRelightCandles() {
+      state.candlesLit = true;
+      state.showSmoke = false;
+      render();
+    }
+
+    function updateCharCount(el) {
+      const counter = document.getElementById('wish-char-count');
+      if (counter) {
+        counter.textContent = `${el.value.length}/300`;
+      }
+    }
+
+    function handleSaveWish(e) {
+      e.preventDefault();
+      if (state.savedWish) {
+        state.wishStatus = {
+          type: 'error',
+          message: 'พี่เฟรมได้บันทึกคำอธิษฐานของปีนี้เรียบร้อยแล้ว (บันทึกได้ 1 ครั้ง)',
+        };
+        render();
+        return;
+      }
+
+      const textarea = document.getElementById('wish-textarea');
+      const trimmed = textarea ? textarea.value.trim() : '';
+
+      if (!trimmed) {
+        state.wishStatus = {
+          type: 'error',
+          message: 'กรุณาพิมพ์คำอธิษฐานของพี่เฟรมก่อนกดบันทึกนะคะ',
+        };
+        render();
+        return;
+      }
+
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+      const formattedTime = now.toLocaleTimeString('th-TH', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      const wishPayload = {
+        text: trimmed,
+        createdAtISO: now.toISOString(),
+        formattedDate,
+        formattedTime,
+        birthdayTag: '24/12',
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishPayload));
+        state.savedWish = wishPayload;
+        state.wishStatus = {
+          type: 'success',
+          message: 'บันทึกคำอธิษฐานลงในช่อดอกไม้เรียบร้อยแล้ว!',
+        };
+        triggerConfetti(3500);
+        render();
+      } catch (err) {
+        console.error('Save wish error:', err);
+        state.wishStatus = {
+          type: 'error',
+          message: 'เกิดข้อผิดพลาดในการบันทึกคำอธิษฐาน กรุณาลองใหม่อีกครั้ง',
+        };
+        render();
+      }
+    }
+
+    function selectFlower(idx) {
+      state.selectedFlower = idx;
+      render();
+    }
+
+    function openEnvelope() {
+      state.envelopeOpen = true;
+      render();
+    }
+
+    function closeEnvelope() {
+      state.envelopeOpen = false;
+      render();
+    }
+
+    function finishToFinalPage() {
+      triggerConfetti(4000);
+      goToStep(6);
+    }
+
+    function handleReplay() {
+      state.giftOpened = false;
+      state.candlesLit = true;
+      state.showSmoke = false;
+      state.envelopeOpen = false;
+      state.selectedFlower = null;
+      state.step = 1;
+      render();
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. CREATOR ADMIN MODAL LOGIC (Passcode: 2222 - No hint on wrong entry)
+    // ------------------------------------------------------------------------
+    function openAdminModal() {
+      state.adminError = '';
+      document.getElementById('admin-modal').classList.remove('hidden');
+      document.getElementById('admin-modal').classList.add('flex');
+      renderAdminModal();
+    }
+
+    function closeAdminModal() {
+      state.adminError = '';
+      document.getElementById('admin-modal').classList.add('hidden');
+      document.getElementById('admin-modal').classList.remove('flex');
+    }
+
+    function handleAdminUnlock(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-passcode-input');
+      const val = input ? input.value.trim() : '';
+      if (val === '2222') {
+        state.isAdminUnlocked = true;
+        state.adminError = '';
+      } else {
+        state.adminError = 'รหัสผ่านไม่ถูกต้อง';
+      }
+      renderAdminModal();
+    }
+
+    function handleAdminLogout() {
+      state.isAdminUnlocked = false;
+      state.adminError = '';
+      closeAdminModal();
+    }
+
+    function renderAdminModal() {
+      const body = document.getElementById('admin-modal-body');
+      const lockIcon = document.getElementById('admin-lock-icon');
+
+      if (state.isAdminUnlocked) {
+        lockIcon.innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+        const wishHtml = state.savedWish
+          ? `<p class="font-thai text-base font-bold text-[#4A2C18] my-2 break-words">“${escapeHtml(state.savedWish.text)}”</p>
+             <p class="text-xs text-[#7C4A2D]">บันทึกเมื่อ: ${escapeHtml(state.savedWish.formattedDate)} เวลา ${escapeHtml(state.savedWish.formattedTime)} น.</p>`
+          : `<p class="font-thai text-sm text-[#7C4A2D] my-2">พี่เฟรมยังไม่ได้เขียนคำอธิษฐานในระบบค่ะ</p>`;
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-[#FAF5FF] p-4 rounded-2xl border border-[#DDD6FE]">
+              <p class="text-xs font-bold text-[#9333EA] mb-1">สถานะคำอธิษฐานของพี่เฟรม:</p>
+              ${wishHtml}
+            </div>
+            <button onclick="handleAdminLogout()" class="w-full py-2.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-xs hover:bg-[#E9D5FF]">
+              ล็อกเอาต์และปิดหน้าต่าง
+            </button>
+          </div>`;
+      } else {
+        lockIcon.innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+        body.innerHTML = `
+          <form onsubmit="handleAdminUnlock(event)" class="space-y-3">
+            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D]">
+              สำหรับผู้สร้างเว็บไซต์เข้าสู่ระบบเพื่ออ่านคำอธิษฐานที่พี่เฟรมบันทึกไว้
+            </p>
+            <input
+              id="admin-passcode-input"
+              type="password"
+              placeholder="กรอกรหัสผ่านผู้สร้าง"
+              class="font-thai w-full px-4 py-3 rounded-xl border-2 border-[#DDD6FE] focus:border-[#9333EA] outline-none text-sm"
+            />
+            ${state.adminError ? `<p class="font-thai text-xs text-red-600 font-semibold">${state.adminError}</p>` : ''}
+            <button type="submit" class="w-full py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm hover:bg-[#7E22CE] transition-all">
+              เข้าสู่ระบบผู้สร้าง
+            </button>
+          </form>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. MAIN PAGE RENDERER
+    // ------------------------------------------------------------------------
+    function render() {
+      // Update top step indicator pills
+      const dotsEl = document.getElementById('step-dots');
+      dotsEl.innerHTML = [1, 2, 3, 4, 5, 6].map(num => `
+        <button
+          onclick="goToStep(${num})"
+          title="${stepTitles[num - 1]}"
+          class="h-2.5 rounded-full transition-all duration-300 ${
+            state.step === num ? 'w-7 bg-[#9333EA]' : state.step > num ? 'w-2.5 bg-[#C084FC]' : 'w-2.5 bg-[#E9D5FF]'
+          }"
+          aria-label="Go to step ${num}"
+        ></button>
+      `).join('');
+
+      // Update footer nav buttons
+      document.getElementById('prev-btn').disabled = state.step === 1;
+      document.getElementById('next-btn').disabled = state.step === 6;
+      document.getElementById('step-footer-label').textContent = `${stepTitles[state.step - 1]} (${state.step}/6)`;
+
+      const content = document.getElementById('step-content');
+
+      // STEP 1: WELCOME & GIFT BOX
+      if (state.step === 1) {
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center animate-fadeIn">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#5C3A21] tracking-tight mb-1 flex items-center justify-center gap-1.5">
+              <span>Hello, <span class="text-[#9333EA]">P'Frame!</span></span>
+              ${svgSparkle('w-7 h-7')}
+            </h1>
+            <p class="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md mb-2">
+              สุขสันต์วันเกิดล่วงหน้านะ
+            </p>
+            ${getGiftBoxHTML(state.giftOpened)}
+            <div class="mt-4 flex flex-col items-center gap-3">
+              ${!state.giftOpened ? `
+                <button onclick="handleOpenGift()" class="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#A855F7] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(147,51,234,0.35)] hover:shadow-[0_14px_30px_rgba(147,51,234,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                  <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect width="20" height="5" x="2" y="7"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  <span>OPEN YOUR GIFT</span>
+                </button>` : `
+                <div class="flex flex-col items-center gap-3 animate-fadeIn">
+                  <p class="font-thai text-base font-bold text-[#7E22CE] bg-[#F3E8FF] px-5 py-2 rounded-2xl border border-[#DDD6FE]">
+                    กล่องของขวัญเปิดแล้ว ไปเป่าเค้กวันเกิดกันเลย!
+                  </p>
+                  <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#7C4A2D] text-[#FFFDF9] font-bold text-base shadow-lg hover:bg-[#5C3A21] transition-all">
+                    <span>ไปหน้าเค้กวันเกิด</span>
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>`}
+            </div>
+          </div>`;
+      }
+
+      // STEP 2: BIRTHDAY CAKE
+      else if (state.step === 2) {
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center animate-fadeIn">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+              <span>Happy Birthday Cake</span>
+              ${svgCake('w-7 h-7')}
+            </h2>
+            <p class="font-thai text-sm sm:text-base text-[#7C4A2D] max-w-md flex items-center justify-center gap-1">
+              ${state.candlesLit
+                ? `<span>อธิษฐานในใจแล้วกดปุ่มด้านล่างเพื่อเป่าเทียนบนเค้กช็อกโกแลตได้เลย!</span>`
+                : `<span class="font-sans font-bold text-[#7E22CE]">Wow! You blew out the candles! May all your wishes come true, P'Frame!</span>${svgSparkle('w-4 h-4 shrink-0')}`
+              }
+            </p>
+            ${getCakeHTML(state.candlesLit, state.showSmoke)}
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+              ${state.candlesLit ? `
+                <button onclick="handleBlowCandles()" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#7C4A2D] to-[#9333EA] text-white font-bold text-base sm:text-lg shadow-[0_10px_25px_rgba(124,74,45,0.3)] hover:scale-105 active:scale-95 transition-all">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                  <span>BLOW THE CANDLES</span>
+                </button>` : `
+                <button onclick="handleRelightCandles()" class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  <span>จุดเทียนอีกครั้ง</span>
+                </button>
+                <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all">
+                  <span>เขียนคำอธิษฐาน</span>
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>`}
+            </div>
+          </div>`;
+      }
+
+      // STEP 3: MAKE A WISH
+      else if (state.step === 3) {
+        const bodyHtml = state.savedWish ? `
+          <div class="w-full max-w-md my-4 bg-gradient-to-br from-[#F3E8FF] to-[#FFFDF9] p-6 rounded-3xl border-2 border-[#C084FC] shadow-inner">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#9333EA] text-white text-xs font-bold mb-3">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>บันทึกคำอธิษฐานเรียบร้อยแล้ว (1/1)</span>
+            </div>
+            <p class="font-thai text-base sm:text-lg font-bold text-[#4A2C18] bg-white/90 p-4 rounded-2xl border border-[#E9D5FF] mb-3 break-words">
+              “${escapeHtml(state.savedWish.text)}”
+            </p>
+            <div class="flex items-center justify-center gap-4 text-xs text-[#7C4A2D] font-medium">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                ${escapeHtml(state.savedWish.formattedDate)}
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-[#9333EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                ${escapeHtml(state.savedWish.formattedTime)}
+              </span>
+            </div>
+            <button onclick="goToStep(4)" class="mt-5 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all">
+              ${svgFlower('w-5 h-5')}
+              <span>ไปดูช่อดอกไม้คำอธิษฐาน</span>
+            </button>
+          </div>` : `
+          <form onsubmit="handleSaveWish(event)" class="w-full max-w-md my-3 flex flex-col gap-3">
+            <div class="relative">
+              <textarea
+                id="wish-textarea"
+                rows="4"
+                maxlength="300"
+                oninput="updateCharCount(this)"
+                placeholder="พิมพ์คำอธิษฐานของพี่เฟรมที่นี่... (บันทึกได้ 1 ครั้งและจะถูกเก็บไว้ในช่อดอกไม้ตลอดไป)"
+                class="font-thai w-full p-4 rounded-2xl bg-white border-2 border-[#DDD6FE] focus:border-[#9333EA] focus:ring-4 focus:ring-[#F3E8FF] outline-none text-[#4A2C18] placeholder-[#A78BFA] text-sm sm:text-base resize-none shadow-sm transition-all"
+              ></textarea>
+              <span id="wish-char-count" class="absolute bottom-3 right-3 text-xs text-[#9333EA] font-semibold">0/300</span>
+            </div>
+            ${state.wishStatus.message ? `
+              <div class="font-thai flex items-center gap-2 text-xs sm:text-sm px-4 py-2.5 rounded-xl border ${
+                state.wishStatus.type === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-purple-50 text-purple-800 border-purple-200'
+              }">
+                <span>${escapeHtml(state.wishStatus.message)}</span>
+              </div>` : ''}
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:opacity-95 transition-all">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>บันทึกคำอธิษฐาน (1 ครั้ง)</span>
+            </button>
+          </form>`;
+
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center animate-fadeIn">
+            <div class="flex items-center justify-center gap-3 mb-2">
+              ${getChibiMascotSVG('wish', 'w-20 h-20 sm:w-24 sm:h-24')}
+              <div class="text-left">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] flex items-center gap-1.5">
+                  <span>Make a Wish</span>
+                  ${svgStar('w-6 h-6')}
+                </h2>
+                <p class="font-thai text-xs sm:text-sm text-[#7C4A2D]">
+                  เขียนคำอธิษฐานวันเกิดของพี่เฟรม (บันทึกได้เพียง 1 ครั้ง)
+                </p>
+              </div>
+            </div>
+            ${bodyHtml}
+          </div>`;
+      }
+
+      // STEP 4: WISH BOUQUET
+      else if (state.step === 4) {
+        const revealedHtml = state.selectedFlower !== null ? `
+          <div class="w-full max-w-md mt-4 bg-white/95 p-5 rounded-3xl border-2 border-[#C084FC] shadow-md animate-fadeIn">
+            ${state.savedWish ? `
+              <div class="flex items-center justify-between text-xs font-bold text-[#7E22CE] mb-2">
+                <span class="inline-flex items-center gap-1">
+                  ${svgFlower('w-3.5 h-3.5')}
+                  <span>คำอธิษฐานของพี่เฟรม</span>
+                </span>
+                <span>24/12</span>
+              </div>
+              <p class="font-thai text-base sm:text-lg font-bold text-[#4A2C18] mb-3 break-words">
+                “${escapeHtml(state.savedWish.text)}”
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-[#7C4A2D] bg-[#FAF5FF] py-1.5 px-3 rounded-full border border-[#E9D5FF]">
+                <span>${escapeHtml(state.savedWish.formattedDate)}</span>
+                <span>เวลา ${escapeHtml(state.savedWish.formattedTime)} น.</span>
+              </div>` : `
+              <div class="font-thai text-sm text-[#7C4A2D] flex items-center justify-center gap-1">
+                <span>ยังไม่มีคำอธิษฐานที่บันทึกไว้ พี่เฟรมสามารถย้อนกลับไปหน้าก่อนหน้าเพื่อเขียนคำอธิษฐานได้นะคะ</span>
+                ${svgHeart('w-4 h-4 shrink-0')}
+              </div>`}
+          </div>` : '';
+
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center animate-fadeIn">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+              <span>Wish Bouquet</span>
+              ${svgFlower('w-6 h-6')}
+            </h2>
+            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md">
+              ช่อดอกไม้ลาเวนเดอร์ที่เก็บรักษาคำอธิษฐานของพี่เฟรมเอาไว้
+            </p>
+            ${getBouquetHTML(state.selectedFlower, Boolean(state.savedWish))}
+            ${revealedHtml}
+            <div class="mt-5">
+              <button onclick="goToStep(5)" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#9333EA] text-white font-bold text-base shadow-md hover:bg-[#7E22CE] transition-all">
+                <span>เปิดอ่านจดหมายอวยพร</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>`;
+      }
+
+      // STEP 5: BIRTHDAY MESSAGE ENVELOPE
+      else if (state.step === 5) {
+        const envelopeSection = !state.envelopeOpen ? `
+          <div class="flex flex-col items-center">
+            ${getEnvelopeHTML()}
+            <button onclick="openEnvelope()" class="mt-3 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#7C4A2D] text-white font-bold text-base shadow-md hover:bg-[#5C3A21] transition-all">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>
+              <span>เปิดซองจดหมาย</span>
+            </button>
+          </div>` : `
+          <div class="w-full max-w-lg my-2 bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-2 border-[#D8B4FE] shadow-inner text-left relative animate-fadeIn">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#F3E8FF]">
+              <span class="font-thai text-sm font-bold text-[#9333EA] flex items-center gap-1.5">
+                ถึง พี่เฟรม (24/12)
+              </span>
+              <button onclick="closeEnvelope()" class="text-xs text-[#7C4A2D] underline hover:text-[#9333EA]">
+                พับเก็บใส่ซอง
+              </button>
+            </div>
+            <div class="font-thai text-[#4A2C18] text-sm sm:text-base leading-relaxed space-y-3.5 font-medium">
+              <p class="text-base sm:text-lg font-bold text-[#7E22CE] flex items-center flex-wrap gap-1">
+                <span>“แฮปปี้เบิร์ดเดย์นะพี่เฟรม!</span>
+                ${svgCake('w-5 h-5')}
+                ${svgHeart('w-4 h-4')}
+              </p>
+              <p>
+                ขอให้มีความสุขมาก ๆ ยิ้มเยอะ ๆ นะ พี่ยิ้มสวย ขอให้ได้เข้ามหาวิทยาลัยที่ชอบ ได้ทำงานในที่ดี ๆ เจอคนดี ๆ และมีแต่สิ่งดี ๆ อยู่รอบตัวพี่
+              </p>
+              <p>
+                ขอให้ได้เป่าเค้กเป็นสิบ ๆ ก้อนเลยนะ ขอให้หายดีกับเรื่องที่ไม่เคยเล่าให้ใครฟัง ขอให้ไม่ต้องรอคิวร้านข้าวร้านโปรดนาน ๆ ได้กินแต่อาหารอร่อย ๆ และโชคดีในทุก ๆ วัน
+              </p>
+              <p class="font-semibold text-[#5C3A21] flex items-center flex-wrap gap-1">
+                <span>เราขอให้พี่สมหวังในทุก ๆ เรื่องเลยนะ ขอให้ทุกอย่างที่ตั้งใจไว้เป็นจริง และขอให้มีความสุขในทุกวันเลย</span>
+                ${svgHeart('w-4 h-4')}
+                <span>”</span>
+              </p>
+            </div>
+            <div class="mt-6 flex justify-end">
+              <button onclick="finishToFinalPage()" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9333EA] text-white font-bold text-sm sm:text-base shadow-md hover:bg-[#7E22CE] transition-all">
+                <span>หน้าสุดท้าย</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>`;
+
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center animate-fadeIn">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+              <span>Birthday Message</span>
+              ${svgEnvelope('w-6 h-6')}
+            </h2>
+            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] mb-2 flex items-center justify-center gap-1">
+              ${state.envelopeOpen
+                ? `<span>ข้อความอวยพรจากแป้งถึงพี่เฟรม</span>${svgHeart('w-4 h-4')}`
+                : `<span>แตะที่ซองจดหมายสีลาเวนเดอร์ด้านล่างเพื่อเปิดอ่านคำอวยพรนะคะ</span>`}
+            </p>
+            ${envelopeSection}
+          </div>`;
+      }
+
+      // STEP 6: FINAL PAGE
+      else if (state.step === 6) {
+        content.innerHTML = `
+          <div class="flex flex-col items-center text-center py-4 animate-fadeIn">
+            <div class="mb-2 animate-float-slow">
+              ${getChibiMascotSVG('happy', 'w-32 h-32 sm:w-36 sm:h-36')}
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#7E22CE] via-[#9333EA] to-[#7C4A2D] tracking-tight mb-2">
+              THANK YOU FOR VISITING!
+            </h2>
+            <p class="font-thai text-base sm:text-lg font-bold text-[#5C3A21] mb-1 flex items-center justify-center gap-1.5">
+              <span>สุขสันต์วันเกิดอีกครั้งนะพี่เฟรม (24/12)</span>
+              ${svgCake('w-5 h-5')}
+              ${svgHeart('w-4 h-4')}
+            </p>
+            <p class="font-thai text-xs sm:text-sm text-[#7C4A2D] max-w-md mb-6">
+              ขอให้ปีนี้เป็นปีที่ใจดีกับพี่เฟรมในทุก ๆ วันเลยนะคะ สามารถกลับมาเปิดดูช่อดอกไม้คำอธิษฐานได้เสมอเลย!
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="handleReplay()" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#9333EA] to-[#7C4A2D] text-white font-bold text-base shadow-lg hover:scale-105 active:scale-95 transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>REPLAY</span>
+              </button>
+              <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#F3E8FF] text-[#7E22CE] font-bold text-sm border border-[#DDD6FE] hover:bg-[#E9D5FF] transition-all">
+                ${svgFlower('w-4 h-4')}
+                <span>ดูช่อดอกไม้คำอธิษฐาน</span>
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    // Initialize on window load
+    window.onload = function () {
+      loadSavedWish();
+      render();
+    };
+  </script>
+</body>
+</html>
